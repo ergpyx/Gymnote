@@ -2,99 +2,176 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>IronLog — Catatan Angkatan Beban</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--text:#1b1f27;--muted:#6b7280;--line:#e5e7eb;--accent:#e8590c;--soft:#e8590c14;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--input:#fff}
-:root[data-theme=dark]{--bg:#0e1117;--card:#171b24;--text:#e8ebf0;--muted:#98a2b3;--line:#2a303c;--accent:#ff7a33;--soft:#ff7a3322;--input:#0f131a}
+:root{
+  --bg:#e7e9eb;--card:#fcfcfb;--text:#15181d;--muted:#5b626c;--line:#d0d4d9;
+  --accent:#2b44ff;--on-accent:#fff;--soft:#2b44ff14;
+  --ok:#177a45;--warn:#a85a00;--bad:#c42b2b;--input:#fff;
+  --pr-bg:#f5e2ae;--pr-fg:#5e4100;
+  --nav:60px;--r:10px;--rc:8px;
+  --f-ui:"Barlow","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --f-num:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+}
+:root[data-theme=dark]{
+  --bg:#101216;--card:#171a20;--text:#e9ebee;--muted:#9aa1ac;--line:#2b3039;
+  --accent:#8a9dff;--on-accent:#0c1030;--soft:#8a9dff22;
+  --ok:#4cc38a;--warn:#e5a23a;--bad:#f0736b;--input:#0d0f13;
+  --pr-bg:#4a3a10;--pr-fg:#f2c75c;color-scheme:dark;
+}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:96px}
-.wrap{max-width:640px;margin:0 auto;padding:0 14px}
-.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-.bar{display:flex;justify-content:space-between;align-items:center;height:52px}
-.brand{font-size:19px}
-main{padding-top:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.step{display:flex;gap:10px;align-items:center;font-weight:700;font-size:17px;margin-bottom:10px}
-.n{background:var(--accent);color:#fff;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
-h2{font-size:17px;margin:0 0 10px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--f-ui);padding-bottom:calc(var(--nav) + 28px + env(safe-area-inset-bottom))}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* header */
+.top{background:var(--bg);position:sticky;top:0;z-index:20;border-bottom:2px solid var(--text);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;justify-content:space-between;align-items:center;height:56px;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font:800 27px/1 var(--f-num);letter-spacing:.01em}
+.mark{width:28px;height:28px;stroke:var(--accent);fill:none;stroke-width:2.4;stroke-linecap:round}
+.hbtns{display:flex;gap:8px;align-items:center}
+.iconbtn,.acct{height:40px;border:1px solid var(--text);background:transparent;color:var(--text);border-radius:var(--rc);display:flex;align-items:center;justify-content:center;gap:8px}
+.iconbtn{width:40px;border-color:var(--line);background:var(--card)}
+.acct{padding:0 12px;font-weight:600;font-size:14px}
+.acct.in{padding:0 12px 0 5px;border-color:var(--line);background:var(--card)}
+.avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--accent);color:var(--on-accent);display:inline-grid;place-items:center;font:700 16px/1 var(--f-num);flex:none}
+.sdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.sdot.ok{background:var(--ok)}.sdot.sync{background:var(--warn)}.sdot.err{background:var(--bad)}
+main{padding-top:16px}
+
+/* type */
+h2{font:700 25px/1.1 var(--f-num);margin:0 0 12px;letter-spacing:.01em}
 .sub{color:var(--muted);font-size:14px}
-label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
-input,select,textarea{font:inherit;color:var(--text);background:var(--input);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;min-width:0}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.step{display:flex;gap:10px;align-items:center;font:700 22px/1.1 var(--f-num);margin-bottom:10px}
+.step.sm{font-size:18px;margin:16px 0 6px}
+.n{background:var(--text);color:var(--bg);width:28px;height:28px;border-radius:6px;display:inline-grid;place-items:center;font:800 18px/1 var(--f-num);flex:none}
+
+/* surfaces */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.hint{background:var(--soft);border-radius:var(--rc);padding:12px 14px;margin-top:12px;font-size:15px}
+.hint .go{margin-top:10px}
+.sug{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sug .sl{color:var(--muted);font-size:14px}
+.sug .sv{font:700 28px/1.1 var(--f-num)}
+.sum{color:var(--muted);font-size:14px}
+.empty{text-align:center;color:var(--muted);padding:28px 12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+
+/* forms */
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--text);background:var(--input);border:1px solid var(--line);border-radius:var(--rc);padding:11px 12px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 textarea{min-height:64px;resize:vertical}
-button{font:inherit;cursor:pointer}
-.btn{border:0;background:var(--accent);color:#fff;font-weight:700;padding:12px 18px;border-radius:12px}
-.btn.big{width:100%;padding:15px;font-size:17px}
-.btn.sec{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:600}
-.btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
-.btn.danger{background:var(--bad)}
-.ghost{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:6px 10px;font-size:18px}
-.link{background:none;border:0;color:var(--accent);padding:4px 6px;font-weight:600;font-size:14px}
+.bEx{font:700 24px/1.2 var(--f-num);padding:10px 12px;letter-spacing:.01em}
+.bEx::placeholder{font-weight:500;color:var(--muted)}
+.contrib-row{display:grid;grid-template-columns:minmax(0,1fr) 100px 34px;gap:6px;align-items:center;margin-top:8px}
+.contrib-row input,.contrib-row select{padding:8px}
+.db-pattern{padding:12px;margin:10px 0}
+.db-pattern .db-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.db-pattern label{margin-top:8px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font-weight:700;padding:12px 18px;border-radius:var(--rc)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5}
+.btn.big{width:100%;padding:14px;font:700 21px/1 var(--f-num);letter-spacing:.04em}
+.btn.sec{background:transparent;color:var(--text);border-color:var(--text);font-weight:600}
+.btn.sm{padding:8px 12px;font-size:14px}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn.gbtn{background:#fff;color:#1f2328;border-color:#c8ccd1;font-weight:600}
+.link{background:none;border:0;color:var(--accent);padding:6px 8px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.link.bad{color:var(--bad)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sets{width:100%;border-collapse:collapse}
-.sets th{font-size:12px;color:var(--muted);text-align:left;padding:0 4px 4px;font-weight:600}
-.sets td{padding:4px}
-.sets td:first-child{width:34px;color:var(--muted);font-weight:700}
-.sets input{padding:11px 8px;text-align:center;font-size:17px}
-.x{background:none;border:0;color:var(--muted);font-size:18px;padding:6px}
-.tm{background:var(--soft);border:0;border-radius:10px;padding:8px 10px}
-.hint{background:var(--soft);border-radius:12px;padding:12px;margin-top:12px;font-size:15px}
-.hint .go{margin-top:8px}
-.sum{color:var(--muted);font-size:14px;margin-top:10px}
+.add{width:100%;margin-bottom:14px;border-style:dashed}
+
+/* disclosure */
 details{margin-top:12px}
-summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:14px}
+details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-weight:600;font-size:14px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 3px 0;transition:transform .15s}
+details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
 details>*:not(summary){margin-top:10px}
+details.card{margin-top:0}
+details.card>summary{color:var(--text);font:700 21px/1.2 var(--f-num)}
+details.card>p{font-size:15px;margin-bottom:0}
+
+/* set table */
+.sets{width:100%;border-collapse:collapse;table-layout:fixed}
+.sets th{font:600 12px var(--f-ui);color:var(--muted);text-align:center;padding:0 3px 6px}
+.sets th:first-child{width:30px}.sets th:last-child{width:76px}
+.sets tbody tr{border-top:1px solid var(--line)}
+.sets td{padding:5px 3px}
+.sets td.sn{font:700 21px var(--f-num);color:var(--muted);text-align:center;padding:0}
+.sets input{padding:9px 4px;text-align:center;font:700 23px/1.1 var(--f-num);font-variant-numeric:tabular-nums}
+.sets .acts{white-space:nowrap;text-align:right}
+.tm,.x{width:34px;height:34px;display:inline-grid;place-items:center;border:0;background:transparent;color:var(--muted);border-radius:6px}
+.tm{color:var(--accent)}
+.feelrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.feelrow .chip{padding:5px 10px;font-size:13px}
+
+/* chips, segmented */
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.day{margin:16px 2px 6px;font-weight:700;display:flex;justify-content:space-between}
-.day small{color:var(--muted);font-weight:500}
-.entry{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 13px;border-radius:6px;font-size:14px;font-weight:600}
+.chip.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+.seg{display:flex;border:1px solid var(--text);border-radius:var(--rc);overflow:hidden;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;color:var(--text);padding:9px 4px;font-size:14px;font-weight:600}
+.seg button+button{border-left:1px solid var(--text)}
+.seg button.on{background:var(--text);color:var(--bg)}
+
+/* history */
+.day{margin:24px 0 0;padding-bottom:6px;border-bottom:2px solid var(--text);display:flex;justify-content:space-between;align-items:baseline;font:700 23px/1.1 var(--f-num);letter-spacing:.01em}
+.day small{color:var(--muted);font:500 14px var(--f-ui)}
+.entry{padding:12px 0;border-top:1px solid var(--line)}
+.day+.entry,.ssh+.entry{border-top:0}
 .entry .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.entry .s{margin-top:6px;font-size:15px;line-height:1.7}
-.pill{display:inline-block;background:var(--bg);border-radius:8px;padding:1px 8px;margin:0 4px 4px 0;white-space:nowrap}
-.badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;margin-left:4px;vertical-align:1px}
-.pr{background:#f59e0b26;color:#d97706}
+.entry .nm{font-size:17px}
+.entry .ea{white-space:nowrap;margin:-6px -8px 0 0}
+.entry .s{margin-top:6px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 8px;margin:0 6px 6px 0;white-space:nowrap;font:600 19px/1.5 var(--f-num);font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:0 7px;border-radius:4px;font-size:12px;font-weight:600;margin-left:8px;line-height:20px;vertical-align:2px;background:var(--bg);color:var(--muted)}
+.badge.mb{background:var(--soft);color:var(--accent)}
+.badge.pr{background:var(--pr-bg);color:var(--pr-fg)}
+.badge.edt{background:var(--text);color:var(--bg);margin-left:0;font-family:var(--f-ui)}
 .edit{font-size:13px;color:var(--muted)}
-.dec{border-left:6px solid var(--accent);border-radius:14px;padding:14px 16px;background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:14px}
-.dec.up{border-left-color:var(--ok)}.dec.hold{border-left-color:var(--warn)}.dec.deload,.dec.plateau{border-left-color:var(--bad)}
-.dec .big{font-size:22px;font-weight:800;margin:2px 0 6px}
-.target{font-size:26px;font-weight:800;color:var(--accent);margin:4px 0}
+.edit .note{margin-top:4px;color:var(--text);font-size:14px}
+.ssg{border-left:3px solid var(--accent);padding-left:12px;margin:10px 0 0}
+.ssh{font:700 17px var(--f-num);color:var(--accent);margin:4px 0 2px}
+
+/* recommendation block */
+.dec{background:var(--text);color:var(--bg);border-radius:var(--r);padding:18px;margin-bottom:14px;--tone:var(--accent)}
+.dec.up{--tone:#4cc38a}.dec.hold,.dec.return{--tone:#e5a23a}.dec.deload,.dec.plateau{--tone:#f0736b}
+.dec .sub{color:inherit;opacity:.72}
+.dec .big{font:700 25px/1.1 var(--f-num);display:flex;align-items:center;gap:9px;margin:4px 0 0}
+.dec .big::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--tone);flex:none}
+.target{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;font:800 clamp(32px,10.2vw,54px)/1 var(--f-num);margin:12px 0 14px;font-variant-numeric:tabular-nums}
+.target small{font:600 14px var(--f-ui);margin-left:4px;opacity:.72}
+.target i{font:600 24px var(--f-num);font-style:normal;opacity:.5}
+.dec ul{margin:10px 0 0;padding-left:20px}
 .tbl{width:100%;border-collapse:collapse}
 .tbl th{font-size:12px;color:var(--muted);text-align:left;padding:4px 6px;font-weight:600}
-.tbl td{padding:8px 6px;border-top:1px solid var(--line)}
-.seg{display:flex;gap:6px;margin-bottom:10px}
-.seg button{flex:1;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:10px;padding:8px 4px;font-size:14px;font-weight:600}
-.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tbl td{padding:8px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tbl td b{font:700 20px var(--f-num)}
+
+/* chart + body map */
 .chartbox{position:relative}
 canvas{width:100%;display:block}
-.tip{position:absolute;pointer-events:none;background:#111827e6;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-115%);z-index:5}
+.tip{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-115%);z-index:5}
 .vrow{display:grid;grid-template-columns:96px 1fr 92px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
 .bg{background:var(--bg);border-radius:99px;height:10px;overflow:hidden}
 .fg{height:100%;border-radius:99px;background:var(--accent)}
-.empty{text-align:center;color:var(--muted);padding:26px 8px}
-nav#nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);z-index:25;display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav#nav button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px 0 8px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:1px}
-nav#nav button span{font-size:22px;line-height:1.1}
-nav#nav button.on{color:var(--accent)}
-#timer{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;background:#111827;color:#fff;border-radius:16px;padding:10px 14px;display:flex;gap:12px;align-items:center;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.35);width:min(94vw,420px)}
-#timer .t{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;min-width:72px}
-#timer .pg{flex:1;height:6px;background:#374151;border-radius:99px;overflow:hidden}
-#timer .pg i{display:block;height:100%;background:var(--accent);width:0}
-#timer button{background:#374151;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-size:13px}
-#timer.done{background:var(--ok)}
-#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;z-index:50;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw}
-#toast.show{opacity:1}#toast.err{background:var(--bad)}
-.feelrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}
-.feelrow .chip{padding:5px 10px;font-size:13px}
-.ssg{border-left:4px solid var(--accent);padding-left:8px;margin-bottom:10px}
-.ssg .entry{margin-bottom:6px}
-.ssh{font-size:13px;font-weight:700;color:var(--accent);margin:2px 0 6px}
-.dec ul{margin:8px 0 0;padding-left:20px}
-.dec.return{border-left-color:var(--warn)}
 .setbox{margin-top:12px}
 #bodyMap svg{width:100%;height:auto;display:block;max-height:480px}
 .sil{fill:var(--bg);stroke:var(--muted);stroke-opacity:.5;stroke-width:1.5;stroke-linejoin:round}
@@ -105,45 +182,102 @@ nav#nav button.on{color:var(--accent)}
 .mus[data-l="2"]{fill:var(--ok);fill-opacity:.75}
 .mus[data-l="3"]{fill:var(--warn);fill-opacity:.85}
 .mus.sel{stroke:var(--text);stroke-width:2.5;stroke-opacity:1}
-.blabel{font-size:46px;font-weight:700;fill:var(--muted);letter-spacing:.08em}
+.blabel{font-size:46px;font-weight:600;fill:var(--muted);letter-spacing:.02em}
 .bcap{font-size:56px;font-weight:700;fill:var(--text);text-anchor:middle;pointer-events:none}
-.trn{border:1px solid var(--line);background:var(--card);color:var(--text);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
-.trn:active{background:var(--accent);border-color:var(--accent);color:#fff}
+.trn{border:1px solid var(--line);background:var(--card);color:var(--text);padding:6px 12px;border-radius:6px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
+.trn:active{background:var(--text);color:var(--bg)}
 .rdy{font-size:14px;margin-top:10px}.rdy div{margin-bottom:4px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin:6px 0 2px}
 .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid var(--line)}
+
+/* account */
+#authForm{display:grid;gap:10px}
+.or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.who .avatar{width:44px;height:44px;font-size:22px}
+.syncline{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-bottom:12px}
+
+/* nav, timer, toast, dialog */
+nav#nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:2px solid var(--text);z-index:25;display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav#nav button{flex:1;position:relative;border:0;background:transparent;color:var(--muted);height:var(--nav);font:600 13px var(--f-ui);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav#nav button .i{width:23px;height:23px}
+nav#nav button.on{color:var(--text)}
+nav#nav button.on::before{content:"";position:absolute;top:-2px;left:24%;right:24%;height:4px;background:var(--accent)}
+.savebar{position:sticky;bottom:calc(var(--nav) + env(safe-area-inset-bottom));z-index:15;margin:0 -16px;padding:22px 16px 10px;background:linear-gradient(to bottom,transparent,var(--bg) 45%)}
+.savebar .link{display:flex;margin:6px auto 0}
+#timer{position:fixed;left:50%;transform:translateX(-50%);top:calc(66px + env(safe-area-inset-top));background:var(--text);color:var(--bg);border-radius:var(--r);padding:10px 14px;display:flex;gap:12px;align-items:center;z-index:30;box-shadow:0 10px 28px rgba(0,0,0,.28);width:min(94vw,420px)}
+#timer .t{font:800 32px/1 var(--f-num);min-width:76px;font-variant-numeric:tabular-nums}
+#timer .pg{flex:1;height:6px;background:color-mix(in srgb,var(--bg) 28%,transparent);border-radius:99px;overflow:hidden}
+#timer .pg i{display:block;height:100%;background:var(--bg);width:0}
+#timer button{background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg);border:0;border-radius:6px;padding:6px 9px;font-size:13px;font-weight:600;display:grid;place-items:center}
+#timer.done{background:var(--ok);color:#fff}
+#timer.done .pg i,#timer.done .pg{background:#ffffff66}
+#toast{position:fixed;bottom:calc(var(--nav) + 96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:var(--rc);z-index:50;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;text-align:center}
+#toast.show{opacity:1}#toast.err{background:var(--bad);color:#fff}
+dialog{border:2px solid var(--text);border-radius:var(--r);background:var(--card);color:var(--text);padding:20px;width:min(92vw,380px)}
+dialog::backdrop{background:rgba(10,12,16,.55)}
+dialog h3{font:700 25px/1.1 var(--f-num);margin:0 0 8px}
+dialog p{margin:0 0 18px;font-size:15px}
+dialog .row{justify-content:flex-end}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap bar"><b class="brand">🏋️ IronLog</b><button class="ghost" id="gearBtn" title="Pengaturan & data">⚙️</button></div></header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h9M16 6h5M3 12h3M10 12h11M3 18h11M18 18h3"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="M13 7l4 4"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+<symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+</defs></svg>
+
+<header class="top"><div class="wrap bar">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11"/></svg>IronLog</div>
+  <div class="hbtns">
+    <button class="acct" id="acctBtn" hidden></button>
+    <button class="iconbtn" id="gearBtn" title="Akun dan pengaturan" aria-label="Akun dan pengaturan"><svg class="i"><use href="#i-sliders"/></svg></button>
+  </div>
+</div></header>
 
 <main class="wrap">
 
 <!-- ========== CATAT ========== -->
 <section id="tab-log" class="tab">
   <div id="welcome" class="card" hidden>
-    <h2>Selamat datang 👋</h2>
-    <p style="margin:0 0 8px">Cukup 3 langkah: <b>1)</b> ketik latihan, <b>2)</b> isi beban &amp; reps, <b>3)</b> simpan. Saran beban berikutnya muncul otomatis di bawah nama latihan. Mau superset? Tekan tombol <b>⚡ Tambah latihan</b>.</p>
-    <button class="btn sec sm" id="demoBtn">Coba dengan data contoh</button>
+    <h2>Mulai dari satu latihan</h2>
+    <p style="margin:0 0 12px">Ketik nama latihan, isi beban dan reps, lalu simpan. Mulai sesi kedua, saran beban muncul di bawah nama latihan. Untuk superset, tambahkan latihan kedua.</p>
+    <button class="btn sec sm" id="demoBtn">Isi dengan data contoh</button>
   </div>
 
   <datalist id="exList"></datalist>
   <div id="blocks"></div>
 
-  <button class="btn sec big" id="addBlock" style="margin-bottom:14px">⚡ Tambah latihan (superset)</button>
-  <div id="ssTip" class="hint" hidden style="margin-top:0;margin-bottom:14px">⚡ <b>Superset:</b> kerjakan A lalu B bergantian, tanpa pindah halaman. Isi <i>istirahat</i> hanya di latihan terakhir; latihan lain diisi 0 (langsung lanjut).
-    <div class="go row"><button class="btn sm" id="roundTimer">⏱ Mulai istirahat ronde</button></div></div>
+  <button class="btn sec add" id="addBlock"></button>
+  <div id="ssTip" class="hint" hidden style="margin-top:0;margin-bottom:14px"><b>Superset:</b> kerjakan A lalu B bergantian. Isi istirahat hanya di latihan terakhir; latihan lain diisi 0 supaya langsung lanjut.
+    <div class="go row"><button class="btn sm" id="roundTimer"><svg class="i"><use href="#i-clock"/></svg>Mulai istirahat ronde</button></div></div>
 
   <details class="card">
-    <summary style="color:var(--text)">📅 Tanggal, catatan &amp; pengaturan saran</summary>
+    <summary>Tanggal, catatan, dan pengaturan saran</summary>
     <label>Tanggal latihan<input type="date" id="fDate"></label>
-    <label>Catatan<textarea id="fNote" placeholder="mis. terasa berat, tidur kurang…"></textarea></label>
+    <label>Catatan<textarea id="fNote" placeholder="mis. terasa berat, tidur kurang"></textarea></label>
     <div class="sub" id="createdInfo"></div>
     <div id="setBoxLog"></div>
   </details>
 
-  <button class="btn big" id="saveBtn">💾 Simpan latihan</button>
-  <div class="row" style="justify-content:center;margin-top:8px"><button class="link" id="cancelEdit" hidden>Batal edit</button></div>
+  <div class="savebar">
+    <button class="btn big" id="saveBtn">Simpan latihan</button>
+    <button class="link" id="cancelEdit" hidden>Batal edit</button>
+  </div>
 </section>
 
 <!-- ========== RIWAYAT ========== -->
@@ -151,10 +285,10 @@ nav#nav button.on{color:var(--accent)}
   <div class="chips" id="hChips"></div>
   <div class="sub" id="hStats" style="margin:0 2px 4px"></div>
   <details style="margin:0 0 8px">
-    <summary>Filter lainnya (latihan, tanggal, cari)</summary>
+    <summary>Filter lainnya: latihan, tanggal, cari</summary>
     <label>Latihan<select id="fxEx"></select></label>
     <div class="row"><label style="flex:1">Dari<input type="date" id="fxFrom"></label><label style="flex:1">Sampai<input type="date" id="fxTo"></label></div>
-    <label>Cari<input type="search" id="fxQ" placeholder="nama latihan / catatan"></label>
+    <label>Cari<input type="search" id="fxQ" placeholder="nama latihan atau catatan"></label>
     <button class="btn sec sm" id="fxReset">Reset filter</button>
   </details>
   <div id="hList"></div>
@@ -163,8 +297,8 @@ nav#nav button.on{color:var(--accent)}
 <!-- ========== PROGRES ========== -->
 <section id="tab-progress" class="tab" hidden>
   <div class="card">
-    <div class="step">Lihat progres latihan</div>
-    <input id="rEx" list="exList" placeholder="Pilih / ketik latihan" autocomplete="off">
+    <h2>Pilih latihan</h2>
+    <input id="rEx" list="exList" placeholder="Pilih atau ketik nama latihan" autocomplete="off" aria-label="Nama latihan">
     <div id="manualBox" hidden style="margin-top:12px">
       <div class="sub" style="margin-bottom:6px">Belum ada catatan. Isi perkiraan: berapa kg yang kuat kamu angkat, dan berapa kali?</div>
       <div class="row"><label style="flex:1">Beban (kg)<input type="number" id="rMW" min="0" step="0.5" inputmode="decimal"></label><label style="flex:1">Reps<input type="number" id="rMR" min="1" step="1" inputmode="numeric"></label></div>
@@ -174,7 +308,7 @@ nav#nav button.on{color:var(--accent)}
   <div id="rOut"></div>
 
   <div class="card" id="chartCard" hidden>
-    <h2>📈 Perkembangan</h2>
+    <h2>Perkembangan</h2>
     <div class="seg" id="metricSeg">
       <button data-m="e1rm" class="on">Kekuatan</button><button data-m="maxw">Beban terberat</button><button data-m="volume">Total angkatan</button>
     </div>
@@ -183,7 +317,7 @@ nav#nav button.on{color:var(--accent)}
   </div>
 
   <div class="card">
-    <h2>💪 Peta otot</h2>
+    <h2>Peta otot</h2>
     <div class="seg" id="bodySeg"><button data-d="7" class="on">7 hari terakhir</button><button data-d="30">30 hari terakhir</button></div>
     <div id="bodyMap"></div>
     <div class="legend"><span><i class="lg" style="background:var(--card)"></i>Belum</span><span><i class="lg" style="background:var(--accent);opacity:.45"></i>Kurang (&lt;10 set/minggu)</span><span><i class="lg" style="background:var(--ok);opacity:.75"></i>Pas (10–20)</span><span><i class="lg" style="background:var(--warn);opacity:.85"></i>Banyak (&gt;20)</span></div>
@@ -192,36 +326,49 @@ nav#nav button.on{color:var(--accent)}
     <div id="weekly" style="margin-top:12px"></div>
   </div>
 
-  <details class="card"><summary style="color:var(--text)">❓ Cara kerja saran</summary>
+  <details class="card"><summary>Cara kerja saran</summary>
     <p><b>Tujuan utama: membesarkan otot (hipertrofi).</b> Rentang reps menyesuaikan gerakan: berat kaki/punggung 6–10, compound biasa 8–12, isolasi 10–15. Kamu juga bisa pindah ke kekuatan atau daya tahan di "Atur saran".</p>
-    <p><b>Terasa gimana?</b> Pilih Ringan / Pas / Berat / Mentok setelah latihan. Kalau ringan, target reps naik lebih cepat; kalau mentok, beban ditahan dulu.</p>
-    <p><b>Peta otot</b> mewarnai otot sesuai jumlah set (7 atau 30 hari). Hijau = 10–20 set per minggu, zona efektif untuk hipertrofi. Tap otot untuk detail.</p>
+    <p><b>Terasa gimana?</b> Pilih Ringan, Pas, Berat, atau Mentok setelah latihan. Kalau ringan, target reps naik lebih cepat; kalau mentok, beban ditahan dulu.</p>
+    <p><b>Peta otot</b> mewarnai otot sesuai set efektif (7 atau 30 hari). Tambahkan banyak gerakan dan isi kontribusi ototnya secara manual di Akun dan data → Database kontribusi gerakan. Contoh: trisep 0,5 per set berarti 3 set gerakan dihitung sebagai 1,5 set efektif trisep. Hijau = 10–20 set efektif per minggu. Tap otot untuk detail.</p>
     <p><b>Superset</b> = dua latihan dikerjakan bergantian tanpa istirahat di antaranya (mis. bisep + trisep), istirahat baru setelah satu ronde.</p>
     <p><b>Naikkan pelan-pelan.</b> Tiap sesi coba tambah 1 repetisi. Kalau semua set sudah mencapai batas atas rentang, baru beban dinaikkan sedikit dan reps mulai dari bawah lagi.</p>
-    <p><b>Piramida</b> = beban dan reps berubah tiap set. Naik: ringan → berat. Turun: berat → ringan. Penuh: naik lalu turun.</p>
+    <p><b>Piramida</b> = beban dan reps berubah tiap set. Naik: ringan ke berat. Turun: berat ke ringan. Penuh: naik lalu turun.</p>
     <p><b>Kekuatan</b> di grafik = perkiraan beban maksimal 1 kali angkat, dihitung dari beban × reps. Kalau grafiknya naik, kamu makin kuat.</p>
     <p class="sub">Ini perkiraan dari catatanmu, bukan pengganti pelatih. Utamakan teknik dan keselamatan.</p>
   </details>
 </section>
 
-<!-- ========== DATA ========== -->
+<!-- ========== AKUN & DATA ========== -->
 <section id="tab-data" class="tab" hidden>
-  <button class="link" id="backBtn">← Kembali</button>
+  <button class="link" id="backBtn"><svg class="i"><use href="#i-back"/></svg>Kembali</button>
+  <div class="card">
+    <h2>Akun</h2>
+    <div id="acctBody"></div>
+  </div>
   <div class="card">
     <h2>Pengaturan</h2>
     <label>Istirahat awal tiap set baru (detik)<input type="number" id="sRest" min="0" step="15" inputmode="numeric"></label>
     <label style="margin-top:10px">Pembulatan beban<select id="rStep"><option value="1">1 kg</option><option value="1.25">1,25 kg</option><option value="2.5">2,5 kg</option><option value="5">5 kg</option></select></label>
-    <div class="row" style="margin-top:12px"><button class="btn sec sm" id="themeBtn">🌓 Ganti tema terang/gelap</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn sec sm" id="themeBtn"><svg class="i"><use href="#i-moon"/></svg>Ganti tema terang/gelap</button></div>
+  </div>
+  <div class="card">
+    <h2>Database kontribusi gerakan</h2>
+    <p class="sub" style="margin-top:0">Ini database gerakan, bukan catatan sesi. Masukkan banyak gerakan dan kontribusi ototnya secara manual. Nilai per 1 set: Dada 1 dan Trisep 0,5 berarti 3 set Bench Press dihitung Dada 3 dan Trisep 1,5. Pola ini dipakai menghitung peta otot dari catatan latihan.</p>
+    <div id="musclePatterns"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sec sm" id="addMusclePattern"><svg class="i"><use href="#i-plus"/></svg>Tambah gerakan</button>
+      <button class="btn sm" id="saveMusclePatterns">Simpan semua pola</button>
+    </div>
   </div>
   <div class="card">
     <h2>Cadangan data</h2>
     <p class="sub" id="dataInfo" style="margin-top:0"></p>
-    <div class="row"><button class="btn sm" id="expJson">⬇ Simpan cadangan (JSON)</button><button class="btn sec sm" id="expCsv">⬇ CSV (Excel)</button><button class="btn sec sm" id="impBtn">⬆ Pulihkan</button></div>
+    <div class="row"><button class="btn sm" id="expJson"><svg class="i"><use href="#i-down"/></svg>Cadangan JSON</button><button class="btn sec sm" id="expCsv"><svg class="i"><use href="#i-down"/></svg>CSV untuk Excel</button><button class="btn sec sm" id="impBtn"><svg class="i"><use href="#i-up"/></svg>Pulihkan</button></div>
     <input type="file" id="impFile" accept=".json,application/json" hidden>
-    <p class="sub">Data disimpan di browser ini. Simpan cadangan sesekali supaya aman.</p>
+    <p class="sub" id="dataNote"></p>
   </div>
   <div class="card">
-    <h2>Data contoh &amp; reset</h2>
+    <h2>Data contoh dan reset</h2>
     <div class="row"><button class="btn sec sm" id="demoOn">Muat data contoh</button><button class="btn sec sm" id="demoOff">Hapus data contoh</button><button class="btn danger sm" id="wipe">Hapus semua data</button></div>
   </div>
 </section>
@@ -229,14 +376,20 @@ nav#nav button.on{color:var(--accent)}
 
 <div id="timer" hidden>
   <div class="t" id="tTime">0:00</div><div class="pg"><i id="tBar"></i></div>
-  <button id="tMinus">−15</button><button id="tPlus">+15</button><button id="tStop">✕</button>
+  <button id="tMinus" aria-label="Kurangi 15 detik">−15</button><button id="tPlus" aria-label="Tambah 15 detik">+15</button><button id="tStop" aria-label="Hentikan timer"><svg class="i"><use href="#i-x"/></svg></button>
 </div>
-<nav id="nav">
-  <button data-tab="log" class="on"><span>📝</span>Catat</button>
-  <button data-tab="history"><span>📚</span>Riwayat</button>
-  <button data-tab="progress"><span>📈</span>Progres</button>
+<nav id="nav" aria-label="Menu utama">
+  <button data-tab="log" class="on"><svg class="i"><use href="#i-pencil"/></svg>Catat</button>
+  <button data-tab="history"><svg class="i"><use href="#i-list"/></svg>Riwayat</button>
+  <button data-tab="progress"><svg class="i"><use href="#i-trend"/></svg>Progres</button>
 </nav>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlg">
+  <h3 id="dlgT"></h3>
+  <p id="dlgM"></p>
+  <div class="row"><button class="btn sec sm" id="dlgNo"></button><button class="btn sm" id="dlgOk"></button></div>
+</dialog>
 
 <script>
 'use strict';
@@ -252,6 +405,7 @@ const num=v=>{const n=Number(v);return isFinite(n)?Number(n.toFixed(2)):0};
 const fmt=n=>Number(Number(n).toFixed(2)).toLocaleString('id-ID');
 const fmtRest=s=>s?`${Math.floor(s/60)}:${pad(Math.round(s%60))}`:'–';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const roundTo=(x,step)=>Math.round(x/step)*step;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
@@ -293,16 +447,30 @@ const METHOD_INFO={
 };
 
 /* ============ State ============ */
-const KEY='ironlog.v1';
+const GUEST_KEY='ironlog.v1',USER_PREFIX='ironlog.v1.u.',LAST_KEY='ironlog.lastUser',PROFILE_KEY='ironlog.profile';
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+let KEY=lsGet(LAST_KEY)?USER_PREFIX+lsGet(LAST_KEY):GUEST_KEY; // buka langsung data akun terakhir, tanpa menunggu login selesai
 const defSettings=()=>({theme:'',goal:'hyp',method:'double',setsFixed:0,step:2.5,rest:90});
-function load(){
-  try{const d=JSON.parse(localStorage.getItem(KEY));
-    if(d&&Array.isArray(d.entries))return {entries:d.entries,custom:d.custom||{},settings:Object.assign(defSettings(),d.settings||{})};
+let SY={}; // id catatan -> hash versi yang terakhir dikirim ke cloud
+function readStore(k){
+  try{const d=JSON.parse(localStorage.getItem(k));
+    if(d&&Array.isArray(d.entries))return {entries:d.entries,custom:d.custom||{},exerciseMuscles:d.exerciseMuscles||{},settings:Object.assign(defSettings(),d.settings||{}),sy:d.sy||{}};
   }catch(e){}
-  return {entries:[],custom:{},settings:defSettings()};
+  return null;
 }
+function load(){const d=readStore(KEY);SY=d?d.sy:{};return d?{entries:d.entries,custom:d.custom,exerciseMuscles:d.exerciseMuscles,settings:d.settings}:{entries:[],custom:{},exerciseMuscles:{},settings:defSettings()}}
 let S=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Gagal menyimpan ke browser',true)}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify({entries:S.entries,custom:S.custom,exerciseMuscles:S.exerciseMuscles,settings:S.settings,sy:SY}))}catch(e){toast('Gagal menyimpan ke browser',true)}}
+function save(){saveLocal();Cloud.queue()}
+const exKey=name=>String(name||'').trim().toLowerCase();
+function exerciseContributions(name,muscle){
+  const saved=S.exerciseMuscles[exKey(name)];
+  if(saved&&typeof saved==='object'){
+    const rows=Object.entries(saved).filter(([m,v])=>MUSCLES.includes(m)&&Number.isFinite(Number(v))&&Number(v)>0).map(([m,v])=>({m,v:Number(v)}));
+    if(rows.length)return rows;
+  }
+  return muscle?[{m:muscle,v:1}]:[];
+}
 function lookupEx(name){
   const k=String(name||'').trim().toLowerCase();if(!k)return null;
   const a=LIB.find(x=>x.n.toLowerCase()===k);if(a)return {m:a.m,t:a.t};
@@ -311,6 +479,7 @@ function lookupEx(name){
 }
 let current='log',prevTab='log',lastPlan=null,pMetric='e1rm',selMuscle='',bodyDays=7;
 const F={m:new Set(),ex:'',from:'',to:'',q:''};
+let musclePatterns=[];
 
 /* ============ Perhitungan ============ */
 const e1rm=(w,r)=>!r?0:(r===1?w:w*(1+r/30));
@@ -334,17 +503,18 @@ function prMap(){
 
 /* ============ Mesin saran ============ */
 const FEEL={1:6.5,2:8,3:9,4:10};
-const FEEL_TXT={1:'😀 Ringan',2:'🙂 Pas',3:'😤 Berat',4:'💀 Mentok'};
+const FEEL_TXT={1:'Ringan',2:'Pas',3:'Berat',4:'Mentok'};
 const CAP={hyp:15,str:8,end:25};
 const CUE={
-  hyp:'💡 Hentikan tiap set saat masih tersisa ±1–2 repetisi; set terakhir boleh mendekati gagal. Teknik rapi, turunnya terkontrol.',
-  str:'💡 Istirahat penuh antar set, sisakan ±1–3 repetisi, fokus teknik dan kecepatan angkatan. Jangan sampai gagal.',
-  end:'💡 Jaga ritme dan istirahat singkat; hentikan saat tersisa ±1–2 repetisi dengan teknik tetap rapi.'
+  hyp:'Hentikan tiap set saat masih tersisa ±1–2 repetisi; set terakhir boleh mendekati gagal. Teknik rapi, turunnya terkontrol.',
+  str:'Istirahat penuh antar set, sisakan ±1–3 repetisi, fokus teknik dan kecepatan angkatan. Jangan sampai gagal.',
+  end:'Jaga ritme dan istirahat singkat; hentikan saat tersisa ±1–2 repetisi dengan teknik tetap rapi.'
 };
 // langkah beban otomatis: beban kecil butuh lompatan kecil (batas atas = pengaturan pembulatan)
 const autoStep=(w,step)=>w<15?Math.min(step,1):w<40?Math.min(step,2.5):step;
 function sessEffort(e){const r=wsets(e).map(s=>s.rpe).filter(x=>x>0);return r.length?mean(r):(e.feel?FEEL[e.feel]:null)}
-function weekSets(muscle){const d=new Date();d.setDate(d.getDate()-6);const s=ymd(d);return S.entries.filter(e=>e.muscle===muscle&&e.date>=s).reduce((a,e)=>a+wsets(e).length,0)}
+function weekSets(muscle){const d=new Date();d.setDate(d.getDate()-6);const s=ymd(d);return S.entries.filter(e=>e.date>=s).reduce((a,e)=>a+wsets(e).length*contributionFor(e,muscle),0)}
+function contributionFor(entry,muscle){const c=exerciseContributions(entry.ex,entry.muscle).find(x=>x.m===muscle);return c?c.v:0}
 function trendPerWeek(hist){ // % kenaikan perkiraan 1RM per minggu (regresi, maks 6 sesi terakhir)
   const h=hist.slice(-6);if(h.length<3)return null;
   const xs=h.map(e=>parseYmd(e.date).getTime()/864e5),ys=h.map(sessBest);
@@ -406,7 +576,7 @@ function recommend(name,o){
       why=`Reps sudah ${hi}, tapi sesi terakhir terasa sangat berat. Ulangi beban yang sama sampai terasa lebih ringan sebelum naik.`;
     }else{
       const bump=(topReps>=hi+2||tooEasy)?2:1;
-      type='up';title='Saatnya naikkan beban! 🎉';W=topW+inc*bump;reps=Math.max(lo,hi-2);
+      type='up';title='Saatnya naikkan beban';W=topW+inc*bump;reps=Math.max(lo,hi-2);
       why=`Semua set sudah ${hi}+ reps. Tambah ${fmt(inc*bump)} kg${bump>1?` (lompatan lebih besar karena ${tooEasy?'sesi terakhir terasa ringan':'reps jauh di atas batas'})`:''}; reps akan turun dulu ke sekitar ${reps}, lalu naik lagi pelan-pelan.`;
     }
   }else{
@@ -477,35 +647,48 @@ $('#backBtn').onclick=()=>show(prevTab);
 const LETTER='ABCDEF';
 const defRest=()=>Number(S.settings.rest)||0;
 const newRow=(src,rest)=>({w:src?src.w:'',r:src?src.r:'',rest:rest!=null?rest:(src?src.rest:defRest()),rpe:'',wu:false});
-const newBlock=()=>({id:null,ex:'',muscle:'Dada',type:'c',feel:0,plan:null,rows:[newRow(),newRow(),newRow()]});
+const newBlock=()=>({id:null,ex:'',muscle:'Dada',type:'c',feel:0,plan:null,contrib:[{m:'Dada',v:1}],rows:[newRow(),newRow(),newRow()]});
 let blocks=[newBlock()],editing=null; // editing = {ids:Set, ss}
 const validRow=s=>s.r!==''&&s.r>0&&s.w!==''&&s.w>=0;
 const isBlank=b=>!b.ex.trim()&&b.rows.every(r=>r.w===''&&r.r==='');
 const recoOpts=extra=>Object.assign({goal:S.settings.goal,method:S.settings.method,sets:S.settings.setsFixed||0},extra);
+function contributionRowsHTML(b){
+  if(!Array.isArray(b.contrib)||!b.contrib.length)b.contrib=exerciseContributions(b.ex,b.muscle);
+  return b.contrib.map((c,i)=>`<div class="contrib-row" data-ci="${i}">
+    <select data-cf="m" aria-label="Otot kontribusi ${i+1}">${[...new Set([...MUSCLES,c.m])].map(m=>`<option${m===c.m?' selected':''}>${esc(m)}</option>`).join('')}</select>
+    <input type="number" data-cf="v" min="0" max="10" step="0.25" value="${esc(c.v)}" inputmode="decimal" aria-label="Kontribusi set untuk ${esc(c.m)}">
+    <button class="x" data-act="delcontrib" title="Hapus kontribusi" aria-label="Hapus kontribusi">${ic('x')}</button>
+  </div>`).join('');
+}
 function initForm(){$('#fDate').value=ymd(new Date());fillDatalist()}
 function fillDatalist(){
-  const names=new Set(LIB.map(x=>x.n));Object.keys(S.custom).forEach(n=>names.add(n));S.entries.forEach(e=>names.add(e.ex));
+  const names=new Set(LIB.map(x=>x.n));Object.keys(S.custom).forEach(n=>names.add(n));Object.keys(S.exerciseMuscles).forEach(n=>names.add(n));S.entries.forEach(e=>names.add(e.ex));
   $('#exList').innerHTML=[...names].sort().map(n=>`<option value="${esc(n)}">`).join('');
 }
 function blockHTML(b,bi,multi){
-  const rowsHTML=b.rows.map((s,i)=>`<tr data-r="${i}"><td>${i+1}</td>
-    <td><input type="number" inputmode="decimal" step="0.25" min="0" data-f="w" value="${s.w}" placeholder="0"></td>
-    <td><input type="number" inputmode="numeric" step="1" min="1" data-f="r" value="${s.r}" placeholder="0"></td>
-    <td><input type="number" inputmode="numeric" step="15" min="0" data-f="rest" value="${s.rest}"></td>
-    <td style="white-space:nowrap"><button class="tm" data-act="timer" title="Mulai timer">⏱</button><button class="x" data-act="delrow" title="Hapus set">✕</button></td></tr>`).join('');
+  const rowsHTML=b.rows.map((s,i)=>`<tr data-r="${i}"><td class="sn">${i+1}</td>
+    <td><input type="number" inputmode="decimal" step="0.25" min="0" data-f="w" value="${s.w}" placeholder="0" aria-label="Beban set ${i+1}"></td>
+    <td><input type="number" inputmode="numeric" step="1" min="1" data-f="r" value="${s.r}" placeholder="0" aria-label="Reps set ${i+1}"></td>
+    <td><input type="number" inputmode="numeric" step="15" min="0" data-f="rest" value="${s.rest}" aria-label="Istirahat set ${i+1}"></td>
+    <td class="acts"><button class="tm" data-act="timer" title="Mulai timer" aria-label="Mulai timer">${ic('clock')}</button><button class="x" data-act="delrow" title="Hapus set" aria-label="Hapus set">${ic('x')}</button></td></tr>`).join('');
   const muscles=[...new Set([...MUSCLES,b.muscle])];
   return `<div class="card blk" data-b="${bi}">
-    <div class="step"><span class="n">${multi?LETTER[bi]:'1'}</span>${multi?'⚡ Latihan '+LETTER[bi]:'Latihan apa?'}${editing&&bi===0?'<span class="badge pr">sedang edit</span>':''}${multi?'<button class="x" data-act="rmblk" title="Hapus latihan ini" style="margin-left:auto">✕</button>':''}</div>
-    <input class="bEx" list="exList" placeholder="mis. Bench Press, Squat, Curl…" autocomplete="off" value="${esc(b.ex)}">
+    <div class="step">${multi?`<span class="n">${LETTER[bi]}</span>`:''}<span>Latihan</span>${editing&&bi===0?'<span class="badge edt">sedang edit</span>':''}${multi?`<button class="x" data-act="rmblk" title="Hapus latihan ini" aria-label="Hapus latihan ini" style="margin-left:auto">${ic('x')}</button>`:''}</div>
+    <input class="bEx" list="exList" placeholder="Nama latihan" autocomplete="off" value="${esc(b.ex)}" aria-label="Nama latihan">
     <label style="margin-top:10px">Otot yang dilatih<select class="bMuscle">${muscles.map(m=>`<option${m===b.muscle?' selected':''}>${esc(m)}</option>`).join('')}</select></label>
+    <details class="bContrib"><summary>Kontribusi peta otot</summary>
+      <div class="sub">Set efektif yang ditambahkan ke tiap otot untuk setiap 1 set latihan ini. Kelola banyak pola gerakan di Akun dan data → Database kontribusi gerakan.</div>
+      <div class="bContribRows">${contributionRowsHTML(b)}</div>
+      <button class="btn sec sm" data-act="addcontrib" style="margin-top:8px">${ic('plus')}Tambah otot</button>
+    </details>
     <label class="bTypeWrap" style="margin-top:10px" hidden>Jenis gerakan (latihan baru)<select class="bType">
       <option value="c"${b.type==='c'?' selected':''}>Compound (bench, row, press)</option>
       <option value="l"${b.type==='l'?' selected':''}>Berat (squat, deadlift, hip thrust)</option>
       <option value="i"${b.type==='i'?' selected':''}>Isolasi (curl, lateral raise)</option></select></label>
     <div class="hint bHint" hidden></div>
-    <div class="step" style="margin-top:14px;font-size:15px">Isi set kamu</div>
-    <table class="sets"><thead><tr><th></th><th>Beban (kg)</th><th>Reps</th><th>Istirahat (dtk)</th><th></th></tr></thead><tbody>${rowsHTML}</tbody></table>
-    <div class="row" style="margin-top:10px"><button class="btn sec sm" data-act="addset">＋ Tambah set</button><span class="bSum sum" style="margin:0"></span></div>
+    <div class="step sm">Set yang dikerjakan</div>
+    <table class="sets"><thead><tr><th>Set</th><th>Beban (kg)</th><th>Reps</th><th>Istirahat (dtk)</th><th></th></tr></thead><tbody>${rowsHTML}</tbody></table>
+    <div class="row" style="margin-top:10px;justify-content:space-between"><button class="btn sec sm" data-act="addset">${ic('plus')}Tambah set</button><span class="bSum sum"></span></div>
     <div class="feelrow"><span class="sub">Terasa gimana? (opsional)</span>${[1,2,3,4].map(k=>`<button class="chip${b.feel===k?' on':''}" data-act="feel" data-v="${k}">${FEEL_TXT[k]}</button>`).join('')}</div>
   </div>`;
 }
@@ -513,7 +696,7 @@ function renderBlocks(){
   const multi=blocks.length>1;
   $('#blocks').innerHTML=blocks.map((b,i)=>blockHTML(b,i,multi)).join('');
   blocks.forEach((_,i)=>{updateBlockSummary(i);updateBlockHint(i)});
-  $('#addBlock').textContent=multi?'⚡ Tambah latihan lagi ke superset':'⚡ Tambah latihan (superset)';
+  $('#addBlock').innerHTML=ic('plus')+(multi?'Tambah latihan lagi ke superset':'Tambah latihan (superset)');$('#saveBtn').textContent=editing?'Simpan perubahan':'Simpan latihan';
   $('#ssTip').hidden=!multi;
   const ed=editing&&S.entries.find(e=>editing.ids.has(e.id));
   $('#createdInfo').textContent=ed?`Dibuat: ${fmtDT(ed.created)}`:'Waktu pencatatan otomatis terisi saat disimpan. Ubah tanggal untuk mencatat latihan yang lalu.';
@@ -522,6 +705,16 @@ function updateBlockSummary(bi){
   const card=$$('.blk')[bi],b=blocks[bi];if(!card)return;
   const wk=b.rows.filter(validRow),vol=wk.reduce((a,s)=>a+s.w*s.r,0);
   card.querySelector('.bSum').textContent=wk.length?`${wk.length} set • ${fmt(vol)} kg`:'';
+}
+function validatedContributions(b,name){
+  const contrib={};
+  for(const c of b.contrib||[]){
+    const value=Number(c.v);
+    if(!MUSCLES.includes(c.m)||!Number.isFinite(value)||value<0||value>10){toast(`Kontribusi otot untuk ${name} harus antara 0–10`,true);return null}
+    if(value>0){if(contrib[c.m]){toast(`Otot ${c.m} tercantum lebih dari sekali untuk ${name}`,true);return null}contrib[c.m]=value}
+  }
+  if(!Object.keys(contrib).length){toast(`Isi minimal satu kontribusi otot untuk ${name}`,true);return null}
+  return contrib;
 }
 const planLines=r=>r.plan.map((p,i)=>`<div>Set ${i+1}: <b>${fmt(p.w)} kg × ${p.r}</b> · istirahat ${fmtRest(p.rest)}</div>`).join('');
 function updateBlockHint(bi){
@@ -533,7 +726,7 @@ function updateBlockHint(bi){
   if(!hist.length){b.plan=null;box.innerHTML='Latihan baru. Catat dulu sesi pertamamu — setelah itu saran beban muncul di sini.';return}
   const r=recommend(name,recoOpts());b.plan=r;
   box.innerHTML=`<div class="sub">Terakhir (${fmtShort(r.last.date)}): ${esc(setsText(r.last))}</div>
-  <div style="margin-top:4px"><b>Saran hari ini:</b> ${fmt(r.W)} kg × ${r.repsLabel} reps × ${r.nSets} set</div>
+  <div class="sug" style="margin-top:4px"><span class="sl">Saran hari ini</span><span class="sv">${fmt(r.W)} kg × ${r.repsLabel} × ${r.nSets} set</span></div>
   <div class="sub" style="margin-top:2px">${esc(r.dec.title)}</div>
   <div class="go row"><button class="btn sm" data-act="usehint">Pakai saran ini</button></div>
   <details><summary>Detail saran &amp; 3 sesi terakhir</summary>
@@ -550,21 +743,29 @@ blocksEl.addEventListener('input',e=>{
   if(e.target.classList.contains('bEx')){
     b.ex=e.target.value;const i=lookupEx(b.ex);
     if(i){b.muscle=i.m;b.type=i.t;card.querySelector('.bMuscle').value=i.m}
+    b.contrib=exerciseContributions(b.ex,b.muscle);
+    const contribBox=card.querySelector('.bContribRows');if(contribBox)contribBox.innerHTML=contributionRowsHTML(b);
     updateBlockHint(bi);return;
   }
   const tr=e.target.closest('tr'),f=e.target.dataset.f;
   if(tr&&f){b.rows[+tr.dataset.r][f]=e.target.value===''?'':Number(e.target.value);updateBlockSummary(bi)}
+  const cr=e.target.closest('.contrib-row'),cf=e.target.dataset.cf;
+  if(cr&&cf){b.contrib[+cr.dataset.ci][cf]=cf==='v'?(e.target.value===''?'':Number(e.target.value)):e.target.value}
 });
 blocksEl.addEventListener('change',e=>{
   const card=e.target.closest('.blk');if(!card)return;const bi=+card.dataset.b,b=blocks[bi];
-  if(e.target.classList.contains('bMuscle')){b.muscle=e.target.value;updateBlockHint(bi)}
+  if(e.target.classList.contains('bMuscle')){b.muscle=e.target.value;if(!S.exerciseMuscles[exKey(b.ex)]){b.contrib=[{m:b.muscle,v:1}];renderBlocks()}updateBlockHint(bi)}
   if(e.target.classList.contains('bType')){b.type=e.target.value;updateBlockHint(bi)}
+  const cr=e.target.closest('.contrib-row'),cf=e.target.dataset.cf;
+  if(cr&&cf){b.contrib[+cr.dataset.ci][cf]=cf==='v'?(e.target.value===''?'':Number(e.target.value)):e.target.value}
 });
 blocksEl.addEventListener('click',e=>{
   const btn=e.target.closest('button[data-act]');if(!btn)return;
   const card=btn.closest('.blk'),bi=+card.dataset.b,b=blocks[bi],act=btn.dataset.act,tr=btn.closest('tr');
   if(act==='addset'){b.rows.push(newRow(b.rows[b.rows.length-1]));renderBlocks()}
   if(act==='delrow'){b.rows.splice(+tr.dataset.r,1);if(!b.rows.length)b.rows.push(newRow(null,bi<blocks.length-1?0:defRest()));renderBlocks()}
+  if(act==='addcontrib'){b.contrib.push({m:MUSCLES.find(m=>!b.contrib.some(c=>c.m===m))||'Dada',v:0});renderBlocks();$$('.blk')[bi].querySelector('.bContrib').open=true}
+  if(act==='delcontrib'){if(b.contrib.length>1){b.contrib.splice(+btn.closest('.contrib-row').dataset.ci,1);renderBlocks()}}
   if(act==='timer'){const row=b.rows[+tr.dataset.r];startTimer(row.rest||defRest()||90)}
   if(act==='rmblk'){
     blocks.splice(bi,1);
@@ -592,6 +793,7 @@ function applyPlan(r,bi){
   if(idx<0){blocks[blocks.length-1].rows.forEach(x=>x.rest=0);blocks.push(newBlock());idx=blocks.length-1}
   const b=blocks[idx],i=lookupEx(r.name);
   b.ex=r.name;b.muscle=i?i.m:(r.info.m||b.muscle);b.type=i?i.t:(r.info.t||'c');
+  b.contrib=exerciseContributions(r.name,b.muscle);
   const last=idx===blocks.length-1;
   b.rows=r.plan.map(p=>newRow({w:p.w,r:p.r},last?p.rest:0));
   if(!editing)$('#fDate').value=ymd(new Date());
@@ -606,11 +808,13 @@ function saveEntry(){
     if(multiUI&&!name&&!sets.length)continue;
     if(!name)return toast(multiUI?`Isi nama latihan ${LETTER[i]} dulu`:'Isi nama latihan dulu',true);
     if(!sets.length)return toast(`Isi minimal 1 set (beban & reps) untuk ${name}`,true);
-    items.push({b,name,sets});
+    const contrib=validatedContributions(b,name);if(!contrib)return;
+    items.push({b,name,sets,contrib});
   }
   if(!items.length)return toast('Isi latihan dulu',true);
   const multi=items.length>1,ss=multi?((editing&&editing.ss)||uid()):null,note=$('#fNote').value.trim(),now=Date.now();
-  items.forEach(({b,name,sets},k)=>{
+  items.forEach(({b,name,sets,contrib},k)=>{
+    S.exerciseMuscles[exKey(name)]=contrib;
     if(!LIB.some(x=>x.n.toLowerCase()===name.toLowerCase()))S.custom[name]={m:b.muscle,t:b.type||'c'};
     const base={date,ex:name,muscle:b.muscle,type:b.type||'c',sets,note,feel:b.feel||undefined};
     if(multi){base.ss=ss;base.ssi=k}
@@ -622,7 +826,7 @@ function saveEntry(){
     }else S.entries.push(Object.assign({id:uid(),created:new Date(now+k).toISOString()},base));
   });
   if(editing){const keep=new Set(items.map(it=>it.b.id).filter(Boolean));editing.ids.forEach(id=>{if(!keep.has(id))S.entries=S.entries.filter(e=>e.id!==id)})}
-  save();toast(editing?'Perubahan disimpan ✔':(multi?`Superset (${items.length} latihan) tersimpan ✔`:'Tersimpan ✔'));
+  save();toast(editing?'Perubahan disimpan':(multi?`Superset (${items.length} latihan) disimpan`:'Latihan disimpan'));
   editing=null;blocks=[newBlock()];$('#fNote').value='';$('#cancelEdit').hidden=true;
   fillDatalist();$('#welcome').hidden=true;renderBlocks();window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -633,7 +837,7 @@ function startEdit(id,dup){
   const e=S.entries.find(x=>x.id===id);if(!e)return;
   const grp=e.ss?S.entries.filter(x=>x.ss===e.ss).sort((a,b)=>(a.ssi||0)-(b.ssi||0)||String(a.created).localeCompare(String(b.created))):[e];
   editing=dup?null:{ids:new Set(grp.map(x=>x.id)),ss:e.ss||null};
-  blocks=grp.map(x=>({id:dup?null:x.id,ex:x.ex,muscle:x.muscle,type:x.type||'c',feel:x.feel||0,plan:null,
+  blocks=grp.map(x=>({id:dup?null:x.id,ex:x.ex,muscle:x.muscle,type:x.type||'c',feel:x.feel||0,plan:null,contrib:exerciseContributions(x.ex,x.muscle),
     rows:x.sets.map(s=>({w:s.w,r:s.r,rest:s.rest||0,rpe:dup?'':(s.rpe||''),wu:!!s.wu}))}));
   show('log');
   $('#fDate').value=dup?ymd(new Date()):e.date;$('#fNote').value=dup?'':(e.note||'');
@@ -693,11 +897,11 @@ $('#fxReset').onclick=()=>{F.m.clear();F.ex='';F.from='';F.to='';F.q='';renderFi
 function entryHTML(e,prs){
   const rs=wsets(e).map(s=>s.rest).filter(x=>x>0);
   return `<article class="entry" data-id="${e.id}">
-      <div class="t"><div><b>${esc(e.ex)}</b><span class="badge" style="background:var(--soft);color:var(--accent)">${esc(e.muscle)}</span>${prs[e.id]?'<span class="badge pr">🏆 PR</span>':''}${e.feel?`<span class="badge" style="background:var(--bg)">${FEEL_TXT[e.feel]||''}</span>`:''}</div>
-      <div style="white-space:nowrap"><button class="link" data-act="edit">Edit</button><button class="link" data-act="del" style="color:var(--bad)">Hapus</button></div></div>
-      <div class="s">${wsets(e).map(s=>`<span class="pill">${fmt(s.w)} kg × ${s.r}</span>`).join('')}</div>
-      <div class="edit">${wsets(e).length} set • ${fmt(sessVol(e))} kg${rs.length?' • istirahat '+fmtRest(Math.round(mean(rs))):''} • dicatat ${fmtDT(e.created)}${e.note?'<br>📝 '+esc(e.note):''}</div>
-    </article>`;
+    <div class="t"><div class="nm"><b>${esc(e.ex)}</b><span class="badge mb">${esc(e.muscle)}</span>${prs[e.id]?'<span class="badge pr" title="Rekor pribadi">PR</span>':''}${e.feel?`<span class="badge">${FEEL_TXT[e.feel]||''}</span>`:''}</div>
+    <div class="ea"><button class="link" data-act="edit">Edit</button><button class="link bad" data-act="del">Hapus</button></div></div>
+    <div class="s">${wsets(e).map(s=>`<span class="pill">${fmt(s.w)} kg × ${s.r}</span>`).join('')}</div>
+    <div class="edit">${wsets(e).length} set, ${fmt(sessVol(e))} kg${rs.length?', istirahat '+fmtRest(Math.round(mean(rs))):''}, dicatat ${fmtDT(e.created)}${e.note?`<div class="note">${esc(e.note)}</div>`:''}</div>
+  </article>`;
 }
 function renderHistory(){
   const list=filtered().sort(byDate).reverse(),prs=prMap();
@@ -710,21 +914,21 @@ function renderHistory(){
   let html='',cur='';const seen=new Set();
   list.forEach(e=>{
     if(e.ss&&seen.has(e.ss))return;
-    if(e.date!==cur){cur=e.date;const same=list.filter(x=>x.date===cur);html+=`<div class="day"><span>📅 ${fmtDate(cur)}</span><small>${same.length} latihan</small></div>`}
+    if(e.date!==cur){cur=e.date;const same=list.filter(x=>x.date===cur);html+=`<div class="day"><span>${fmtDate(cur)}</span><small>${same.length} latihan</small></div>`}
     if(e.ss){
       seen.add(e.ss);
       const grp=list.filter(x=>x.ss===e.ss).sort((a,b)=>(a.ssi||0)-(b.ssi||0));
-      html+=`<div class="ssg"><div class="ssh">⚡ Superset • ${grp.map(g=>esc(g.ex)).join(' + ')}</div>${grp.map(g=>entryHTML(g,prs)).join('')}</div>`;
+      html+=`<div class="ssg"><div class="ssh">Superset: ${grp.map(g=>esc(g.ex)).join(' + ')}</div>${grp.map(g=>entryHTML(g,prs)).join('')}</div>`;
     }else html+=entryHTML(e,prs);
   });
   $('#hList').innerHTML=html;
 }
-$('#hList').addEventListener('click',e=>{
+$('#hList').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;const id=b.closest('.entry').dataset.id;
   if(b.dataset.act==='edit')startEdit(id,false);
   if(b.dataset.act==='del'){
     const en=S.entries.find(x=>x.id===id);if(!en)return;
-    if(!confirm(en.ss?'Hapus latihan ini dari superset?':'Hapus catatan ini?'))return;
+    if(!await ask({title:en.ss?'Hapus dari superset?':'Hapus catatan ini?',msg:`${en.ex}, ${fmtShort(en.date)}. Tidak bisa dibatalkan.`,ok:'Hapus',danger:true}))return;
     S.entries=S.entries.filter(x=>x.id!==id);
     if(en.ss){const rest=S.entries.filter(x=>x.ss===en.ss);if(rest.length===1){delete rest[0].ss;delete rest[0].ssi}}
     save();renderHistory();toast('Catatan dihapus');
@@ -767,11 +971,11 @@ lc.addEventListener('pointermove',e=>{
 });
 lc.addEventListener('pointerleave',()=>$('#tip').hidden=true);
 function settingsHTML(){
-  return `<details class="setbox"><summary>⚙️ Atur saran (tujuan, gaya set, jumlah set)</summary>
+  return `<details class="setbox"><summary>Atur saran: tujuan, gaya set, jumlah set</summary>
     <label>Tujuan latihan<select data-set="goal">
-      <option value="hyp">💪 Membesarkan otot — hipertrofi (disarankan)</option>
-      <option value="str">🏋️ Kekuatan</option>
-      <option value="end">🔁 Daya tahan otot</option></select></label>
+      <option value="hyp">Membesarkan otot (hipertrofi), disarankan</option>
+      <option value="str">Kekuatan</option>
+      <option value="end">Daya tahan otot</option></select></label>
     <div class="sub goalInfo"></div>
     <label>Gaya set<select data-set="method">
       <option value="double">Lurus — beban sama tiap set</option>
@@ -817,7 +1021,7 @@ function renderProgress(){
   out.innerHTML=`<div class="dec ${dec.type}">
     <div class="sub">Untuk latihan berikutnya • ${esc(GOALS[R.goal].name)}, target ${R.g.lo}–${R.g.hi} reps</div>
     <div class="big">${esc(dec.title)}</div>
-    <div class="target">${fmt(R.W)} kg × ${R.repsLabel} reps × ${R.nSets} set</div>
+    <div class="target"><span>${fmt(R.W)}<small>kg</small></span><i>×</i><span>${R.repsLabel}<small>reps</small></span><i>×</i><span>${R.nSets}<small>set</small></span></div>
     <div>${esc(dec.why)}</div>
     ${R.trendTxt?`<div class="sub" style="margin-top:6px">${esc(R.trendTxt)}</div>`:''}
     ${R.tips.length?`<ul>${R.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
@@ -838,7 +1042,7 @@ function renderProgress(){
     const f={e1rm:sessBest,maxw:sessMaxW,volume:sessVol}[pMetric],lbl={e1rm:'Perkiraan angkat maksimal',maxw:'Beban terberat',volume:'Total angkatan'}[pMetric];
     const by={};h.forEach(e=>{(by[e.date]=by[e.date]||[]).push(e)});
     const pts=Object.keys(by).sort().map(d=>{const es=by[d],y=pMetric==='volume'?es.reduce((a,e)=>a+f(e),0):Math.max(...es.map(f)),pr=es.some(e=>prs[e.id]);
-      return {x:parseYmd(d).getTime(),d,y:Number(y.toFixed(2)),pr,tip:`<b>${fmtShort(d)}</b><br>${lbl}: ${fmt(y)} kg${pr?'<br>🏆 rekor':''}`}});
+      return {x:parseYmd(d).getTime(),d,y:Number(y.toFixed(2)),pr,tip:`<b>${fmtShort(d)}</b><br>${lbl}: ${fmt(y)} kg${pr?'<br>rekor pribadi':''}`}});
     lineChart(lc,pts);
     const bestE=h.reduce((m,e)=>sessBest(e)>sessBest(m)?e:m,h[0]),bs=wsets(bestE).reduce((m,s)=>e1rm(s.w,s.r)>=e1rm(m.w,m.r)?s:m,wsets(bestE)[0]);
     let info=`Rekor: <b>${fmt(bs.w)} kg × ${bs.r}</b> (${fmtShort(bestE.date)}).`;
@@ -862,17 +1066,19 @@ function bodySVG(){
     return `<path class="sil" d="${out}"/>${plain.join('')}${mus.join('')}`;
   };
   return `<svg viewBox="20 100 1410 1330" role="img" aria-label="Peta otot depan dan belakang">${view(BH.front,BH.outF,'f')}${view(BH.back,BH.outB,'b')}`
-    +`<text id="bodyCap" x="677" y="150" class="bcap"></text><text x="270" y="1405" text-anchor="middle" class="blabel">DEPAN</text><text x="1085" y="1405" text-anchor="middle" class="blabel">BELAKANG</text></svg>`;
+    +`<text id="bodyCap" x="677" y="150" class="bcap"></text><text x="270" y="1405" text-anchor="middle" class="blabel">Depan</text><text x="1085" y="1405" text-anchor="middle" class="blabel">Belakang</text></svg>`;
 }
 function muscleStats(days){
   const d=new Date();d.setDate(d.getDate()-(days-1));const s=ymd(d),st={};
   MUSCLES.forEach(m=>st[m]={sets:0,vol:0,ex:{},last:''});
-  S.entries.forEach(e=>{const o=st[e.muscle];if(!o)return;if(e.date>o.last)o.last=e.date;
-    if(e.date>=s){const n=wsets(e).length;o.sets+=n;o.vol+=sessVol(e);o.ex[e.ex]=(o.ex[e.ex]||0)+n}});
+  S.entries.forEach(e=>exerciseContributions(e.ex,e.muscle).forEach(c=>{
+    const o=st[c.m];if(!o)return;if(e.date>o.last)o.last=e.date;
+    if(e.date>=s){const n=wsets(e).length*c.v;o.sets+=n;o.vol+=sessVol(e)*c.v;o.ex[e.ex]=(o.ex[e.ex]||0)+n}
+  }));
   return st;
 }
 const levelOf=(sets,days)=>{const w=sets*7/days;return sets===0?0:w<10?1:w<=20?2:3};
-const LV_TXT=['Belum dilatih','Kurang','Pas ✔','Banyak'];
+const LV_TXT=['Belum dilatih','Kurang','Pas','Banyak'];
 /* pemulihan: <2 hari = masih pulih, >=2 hari = siap dilatih lagi */
 const agoDays=d=>d?Math.round((parseYmd(ymd(new Date()))-parseYmd(d))/864e5):null;
 const agoTxt=a=>a===0?'hari ini':a===1?'kemarin':a+' hari lalu';
@@ -884,11 +1090,11 @@ function readyHTML(st){
   const rest=[],ready=[];
   MUSCLES.forEach(m=>{const r=recovery(st[m].last);if(r.k==='rest')rest.push(`${m} (${agoTxt(r.a)})`);else if(r.k==='ready')ready.push(`${m} (${agoTxt(r.a)})`)});
   if(!rest.length&&!ready.length)return '';
-  return (ready.length?`<div>🟢 <b>Siap dilatih:</b> ${ready.map(esc).join(', ')}</div>`:'')+(rest.length?`<div>🔴 <b>Masih pulih:</b> ${rest.map(esc).join(', ')}</div>`:'');
+  return (ready.length?`<div><i class="dot ok"></i><b>Siap dilatih:</b> ${ready.map(esc).join(', ')}</div>`:'')+(rest.length?`<div><i class="dot bad"></i><b>Masih pulih:</b> ${rest.map(esc).join(', ')}</div>`:'');
 }
 function suggestEx(m){ // latihan untuk otot ini: yang pernah dikerjakan dulu, lalu dari pustaka
-  const cnt={};S.entries.forEach(e=>{if(e.muscle===m)cnt[e.ex]=(cnt[e.ex]||0)+1});
-  const names=[...new Set([...Object.keys(cnt),...LIB.filter(x=>x.m===m).map(x=>x.n),...Object.keys(S.custom).filter(n=>S.custom[n].m===m)])];
+  const cnt={};S.entries.forEach(e=>{const c=contributionFor(e,m);if(c)cnt[e.ex]=(cnt[e.ex]||0)+c});
+  const names=[...new Set([...Object.keys(cnt),...LIB.filter(x=>contributionFor({ex:x.n,muscle:x.m},m)>0).map(x=>x.n),...Object.keys(S.custom).filter(n=>contributionFor({ex:n,muscle:S.custom[n].m},m)>0)])];
   return names.sort((a,b)=>(cnt[b]||0)-(cnt[a]||0)).slice(0,6);
 }
 function trainEx(name){ // buka halaman Catat dengan latihan ini (pakai saran beban kalau sudah ada riwayat)
@@ -897,22 +1103,23 @@ function trainEx(name){ // buka halaman Catat dengan latihan ini (pakai saran be
   let idx=blocks.findIndex(isBlank);
   if(idx<0){blocks[blocks.length-1].rows.forEach(x=>x.rest=0);blocks.push(newBlock());idx=blocks.length-1}
   const b=blocks[idx],i=lookupEx(name);b.ex=name;b.muscle=i?i.m:selMuscle;b.type=i?i.t:'c';
+  b.contrib=exerciseContributions(name,b.muscle);
   if(!editing)$('#fDate').value=ymd(new Date());
   show('log');toast('Latihan dimasukkan. Isi beban dan reps.');
 }
 function bodyDetailHTML(st,days){
-  if(!selMuscle)return '👆 Tap otot pada gambar untuk melihat detailnya.';
+  if(!selMuscle)return 'Tap otot pada gambar untuk melihat detailnya.';
   const o=st[selMuscle],w=o.sets*7/days,lv=levelOf(o.sets,days),pd=days===7?'7 hari':'30 hari';
   const ago=agoDays(o.last),rc=recovery(o.last),sug=suggestEx(selMuscle);
   const tips=[ 'Belum ada set dalam periode ini.',
     `Tambah ±${Math.max(1,Math.ceil(10-w))} set per minggu agar masuk zona efektif (10–20).`,
     'Volume sudah dalam zona efektif (10–20 set per minggu).',
     'Volume cukup tinggi; pastikan tidur dan makan cukup supaya pulih.'][lv];
-  const ex=Object.entries(o.ex).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,c])=>`${esc(n)} (${c} set)`).join(', ');
-  return `<b>${esc(selMuscle)}</b> • ${LV_TXT[lv]}<br>${o.sets} set dalam ${pd}${days>7?` (≈ ${fmt(Number(w.toFixed(1)))} set/minggu)`:''} • ${fmt(Math.round(o.vol))} kg total
+  const ex=Object.entries(o.ex).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,c])=>`${esc(n)} (${fmt(c)} set efektif)`).join(', ');
+  return `<b>${esc(selMuscle)}</b> • ${LV_TXT[lv]}<br>${fmt(o.sets)} set efektif dalam ${pd}${days>7?` (≈ ${fmt(Number(w.toFixed(1)))} set/minggu)`:''} • ${fmt(o.vol)} kg total
     <div class="sub" style="margin-top:4px">${o.last?`Terakhir dilatih: ${fmtShort(o.last)} (${ago===0?'hari ini':ago+' hari lalu'})`:'Belum pernah dicatat.'}</div>
     ${ex?`<div class="sub">Latihan: ${ex}</div>`:''}<div style="margin-top:4px">${tips}</div>
-    ${o.last?`<div style="margin-top:4px">${rc.k==='rest'?'🔴':'🟢'} <b>${rc.t}</b>${rc.k==='rest'?' (beri jeda sekitar 48 jam)':''}</div>`:''}
+    ${o.last?`<div style="margin-top:4px"><i class="dot ${rc.k==='rest'?'bad':'ok'}"></i><b>${rc.t}</b>${rc.k==='rest'?' (beri jeda sekitar 48 jam)':''}</div>`:''}
     ${sug.length?`<div class="sub" style="margin:10px 0 6px">Latih ${esc(selMuscle)} sekarang, tap untuk membuka halaman Catat:</div><div>${sug.map(n=>`<button class="trn" data-ex="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}`;
 }
 function renderBody(){
@@ -937,15 +1144,97 @@ function weeklyHTML(st,days){
 $('#weekly').addEventListener('click',e=>{const r=e.target.closest('.vrow');if(!r)return;selMuscle=r.dataset.m;renderBody()});
 
 /* ============ Data ============ */
+function exerciseLabel(key){
+  return Object.keys(S.custom).find(n=>exKey(n)===key)||LIB.find(x=>exKey(x.n)===key)?.n||key;
+}
+function loadMusclePatterns(){
+  musclePatterns=Object.entries(S.exerciseMuscles).map(([key,values])=>({
+    name:exerciseLabel(key),
+    rows:Object.entries(values||{}).filter(([m,v])=>MUSCLES.includes(m)&&Number.isFinite(Number(v))&&Number(v)>0).map(([m,v])=>({m,v:Number(v)}))
+  }));
+  if(!musclePatterns.length)musclePatterns=[{name:'',rows:[]}];
+}
+function musclePatternHTML(pattern,index){
+  const rows=pattern.rows.map((row,rowIndex)=>`<div class="contrib-row" data-ci="${rowIndex}">
+    <select data-cf="m" aria-label="Otot kontribusi gerakan ${index+1} baris ${rowIndex+1}">${MUSCLES.map(m=>`<option${m===row.m?' selected':''}>${esc(m)}</option>`).join('')}</select>
+    <input type="number" data-cf="v" min="0" max="10" step="0.25" value="${esc(row.v)}" placeholder="0" inputmode="decimal" aria-label="Nilai kontribusi ${esc(row.m||'otot')}">
+    <button class="x" data-act="remove-muscle" title="Hapus otot" aria-label="Hapus otot">${ic('x')}</button>
+  </div>`).join('');
+  return `<div class="card db-pattern" data-p="${index}">
+    <div class="db-head"><b>Gerakan ${index+1}</b><button class="link bad" data-act="remove-pattern">Hapus gerakan</button></div>
+    <label>Nama gerakan<input data-pf="name" list="exList" value="${esc(pattern.name)}" placeholder="Misalnya Bench Press" autocomplete="off"></label>
+    <div class="db-contrib-rows">${rows}</div>
+    <button class="btn sec sm" data-act="add-muscle" style="margin-top:8px">${ic('plus')}Tambah otot</button>
+  </div>`;
+}
+function renderMusclePatterns(){
+  $('#musclePatterns').innerHTML=musclePatterns.map(musclePatternHTML).join('');
+}
+$('#musclePatterns').addEventListener('input',e=>{
+  const card=e.target.closest('.db-pattern');if(!card)return;
+  const pattern=musclePatterns[+card.dataset.p];
+  if(e.target.dataset.pf==='name')pattern.name=e.target.value;
+  const row=e.target.closest('.contrib-row');
+  if(row&&e.target.dataset.cf==='v')pattern.rows[+row.dataset.ci].v=e.target.value===''?'':Number(e.target.value);
+});
+$('#musclePatterns').addEventListener('change',e=>{
+  const card=e.target.closest('.db-pattern');if(!card)return;
+  const row=e.target.closest('.contrib-row'),pattern=musclePatterns[+card.dataset.p];
+  if(row&&e.target.dataset.cf==='m'){
+    pattern.rows[+row.dataset.ci].m=e.target.value;
+    row.querySelector('[data-cf="v"]').setAttribute('aria-label',`Nilai kontribusi ${e.target.value}`);
+  }
+  if(e.target.dataset.pf==='name')pattern.name=e.target.value;
+});
+$('#musclePatterns').addEventListener('click',e=>{
+  const button=e.target.closest('button[data-act]');if(!button)return;
+  const card=button.closest('.db-pattern'),patternIndex=card?+card.dataset.p:-1,action=button.dataset.act;
+  if(action==='remove-pattern'){musclePatterns.splice(patternIndex,1);renderMusclePatterns()}
+  if(action==='add-muscle'){musclePatterns[patternIndex].rows.push({m:'Dada',v:''});renderMusclePatterns()}
+  if(action==='remove-muscle'){
+    const rowIndex=+button.closest('.contrib-row').dataset.ci;
+    musclePatterns[patternIndex].rows.splice(rowIndex,1);renderMusclePatterns()
+  }
+});
+$('#addMusclePattern').onclick=()=>{musclePatterns.push({name:'',rows:[]});renderMusclePatterns()};
+$('#saveMusclePatterns').onclick=async()=>{
+  const next={},names=new Set();
+  for(const pattern of musclePatterns){
+    const name=pattern.name.trim();
+    if(!name){
+      if(pattern.rows.some(row=>row.v!==''&&row.v!=null))return toast('Isi nama untuk setiap gerakan yang memiliki nilai otot',true);
+      continue;
+    }
+    const key=exKey(name);
+    if(names.has(key))return toast(`Gerakan ${name} tercantum lebih dari sekali`,true);
+    names.add(key);
+    const contributions=validatedContributions({contrib:pattern.rows},name);
+    if(!contributions)return;
+    next[key]=contributions;
+  }
+  const removed=Object.keys(S.exerciseMuscles).filter(key=>!Object.prototype.hasOwnProperty.call(next,key));
+  if(removed.length&&!(await ask({title:'Hapus pola yang tidak dicantumkan?',msg:`${removed.length} pola otot yang tersimpan akan dihapus. Perubahan juga memengaruhi perhitungan peta otot dari catatan lama.`,ok:'Simpan perubahan',danger:true})))return;
+  S.exerciseMuscles=next;
+  save();fillDatalist();
+  const count=Object.keys(next).length;
+  $('#dataInfo').textContent=count?`${count} pola otot tersimpan${S.entries.length?` • ${S.entries.length} catatan latihan`:''}`:(S.entries.length?`${S.entries.length} catatan latihan`:'Belum ada data.');
+  toast(`${count} pola gerakan disimpan`);
+};
 function renderData(){
+  renderAcct();
   $('#sRest').value=S.settings.rest;$('#rStep').value=String(S.settings.step);
   const dates=S.entries.map(e=>e.date).sort();
-  $('#dataInfo').textContent=S.entries.length?`${S.entries.length} catatan • ${new Set(S.entries.map(e=>e.ex)).size} latihan • ${fmtShort(dates[0])} s.d. ${fmtShort(dates[dates.length-1])}`:'Belum ada data.';
+  const summary=[];
+  if(S.entries.length)summary.push(`${S.entries.length} catatan • ${new Set(S.entries.map(e=>e.ex)).size} latihan • ${fmtShort(dates[0])} s.d. ${fmtShort(dates[dates.length-1])}`);
+  const patternCount=Object.keys(S.exerciseMuscles).length;
+  if(patternCount)summary.push(`${patternCount} pola otot`);
+  $('#dataInfo').textContent=summary.join(' • ')||'Belum ada data.';
+  loadMusclePatterns();renderMusclePatterns();
 }
 $('#sRest').onchange=e=>{S.settings.rest=Math.max(0,Math.round(+e.target.value)||0);save();toast('Disimpan')};
 $('#rStep').onchange=e=>{S.settings.step=Number(e.target.value);save();toast('Disimpan')};
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
-$('#expJson').onclick=()=>{if(!S.entries.length)return toast('Belum ada data',true);dl(`ironlog-${ymd(new Date())}.json`,JSON.stringify({app:'ironlog',version:1,exported:new Date().toISOString(),entries:S.entries,custom:S.custom},null,2),'application/json')};
+$('#expJson').onclick=()=>{if(!S.entries.length&&!Object.keys(S.exerciseMuscles).length)return toast('Belum ada data',true);dl(`ironlog-${ymd(new Date())}.json`,JSON.stringify({app:'ironlog',version:1,exported:new Date().toISOString(),entries:S.entries,custom:S.custom,exerciseMuscles:S.exerciseMuscles},null,2),'application/json')};
 $('#expCsv').onclick=()=>{
   if(!S.entries.length)return toast('Belum ada data',true);
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
@@ -961,6 +1250,7 @@ $('#impFile').onchange=e=>{
     const ids=new Set(S.entries.map(x=>x.id));let add=0;
     arr.forEach(x=>{if(x&&x.ex&&x.date&&Array.isArray(x.sets)&&!ids.has(x.id||'')){S.entries.push({id:x.id||uid(),created:x.created||new Date().toISOString(),date:x.date,ex:String(x.ex),muscle:x.muscle||'Dada',type:x.type||'c',sets:x.sets.map(s=>({w:num(s.w),r:Math.round(s.r)||0,rest:Math.round(s.rest)||0,rpe:num(s.rpe),wu:!!s.wu})),note:x.note||'',...(x.ss?{ss:x.ss,ssi:x.ssi||0}:{}),...(x.feel?{feel:x.feel}:{})});add++}});
     if(d.custom)Object.assign(S.custom,d.custom);
+    if(d.exerciseMuscles)Object.assign(S.exerciseMuscles,d.exerciseMuscles);
     save();fillDatalist();renderData();toast(`${add} catatan dipulihkan`);
   }catch(err){toast('File tidak valid',true)}e.target.value=''};
   rd.readAsText(f);
@@ -987,13 +1277,328 @@ function loadDemo(){
 }
 $('#demoOn').onclick=()=>{loadDemo();renderData()};
 $('#demoOff').onclick=()=>{const n=S.entries.length;S.entries=S.entries.filter(e=>!String(e.id).startsWith('demo-'));save();renderData();toast(`${n-S.entries.length} catatan contoh dihapus`)};
-$('#wipe').onclick=()=>{if(confirm('Hapus SEMUA data? Tidak bisa dibatalkan. Sebaiknya simpan cadangan dulu.')){S.entries=[];S.custom={};save();fillDatalist();renderData();toast('Semua data dihapus')}};
+$('#wipe').onclick=async()=>{if(await ask({title:'Hapus semua data?',msg:Cloud.user?'Semua catatan akan dihapus dari akunmu dan dari semua perangkat. Tidak bisa dibatalkan. Simpan cadangan dulu kalau perlu.':'Semua catatan di browser ini akan dihapus. Tidak bisa dibatalkan. Simpan cadangan dulu kalau perlu.',ok:'Hapus semua',danger:true})){S.entries=[];S.custom={};S.exerciseMuscles={};save();fillDatalist();renderData();toast('Semua data dihapus')}};
+
+/* ============ Dialog konfirmasi ============ */
+function ask({title,msg,ok='Ya',cancel='Batal',danger}){
+  const d=$('#dlg');
+  if(!d.showModal)return Promise.resolve(confirm(msg));
+  return new Promise(res=>{
+    const o=$('#dlgOk'),c=$('#dlgNo');
+    $('#dlgT').textContent=title;$('#dlgM').textContent=msg;o.textContent=ok;c.textContent=cancel;
+    o.className='btn sm'+(danger?' danger':'');
+    const done=v=>{d.close();o.onclick=c.onclick=d.oncancel=null;res(v)};
+    o.onclick=()=>done(true);c.onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};
+    d.showModal();(danger?c:o).focus();
+  });
+}
+
+/* ============ Sinkronisasi cloud (Firebase) ============ */
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)+s.length.toString(36)};
+const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+const metaOf=()=>{const st=Object.assign({},S.settings);delete st.theme;return {settings:st,custom:S.custom,exerciseMuscles:S.exerciseMuscles}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const G_LOGO='<svg class="i" viewBox="0 0 18 18" style="fill:none;stroke:none;width:18px;height:18px"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.57 2.7-3.88 2.7-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.34 0-4.33-1.58-5.04-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.96 10.71A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.17.28-1.71V4.96H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.04l3-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 9 0 9 9 0 0 0 .96 4.96l3 2.33C4.67 5.16 6.66 3.58 9 3.58z"/></svg>';
+
+const authErr=e=>{
+  const c=e&&e.code,m={'auth/unauthorized-domain':'Domain ini belum diizinkan di Firebase Authentication.','auth/operation-not-allowed':'Metode login ini belum diaktifkan di Firebase.','auth/network-request-failed':'Tidak ada koneksi internet.','auth/invalid-credential':'Email atau kata sandi salah.','auth/wrong-password':'Email atau kata sandi salah.','auth/user-not-found':'Email atau kata sandi salah.','auth/invalid-email':'Format email tidak valid.','auth/email-already-in-use':'Email ini sudah terdaftar. Coba masuk.','auth/weak-password':'Kata sandi terlalu lemah, minimal 6 karakter.','auth/missing-password':'Isi kata sandi.','auth/too-many-requests':'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.'}[c];
+  return m||'Gagal: '+((e&&e.message)||c);
+};
+const Cloud={mode:'in',
+  user:null,profile:null,available:false,initErr:'',state:'off',err:'',serverSeen:false,timer:null,
+  set(state,err){this.state=state;this.err=err||'';renderAcct()},
+  queue(){if(!this.user||!this.serverSeen)return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),500)},
+  flush(){
+    if(!this.user||!this.serverSeen||!window.FB)return;
+    const ups=[],dels=[],ids=new Set(),prev={};
+    S.entries.forEach(e=>{ids.add(e.id);const h=hash(stable(e));if(SY[e.id]!==h)ups.push([e,h])});
+    Object.keys(SY).forEach(id=>{if(id!=='__meta'&&!ids.has(id))dels.push(id)});
+    const m=metaOf(),mh=hash(stable(m)),metaChanged=SY.__meta!==mh;
+    if(!ups.length&&!dels.length&&!metaChanged)return;
+    ups.forEach(([e])=>prev[e.id]=SY[e.id]);dels.forEach(id=>prev[id]=SY[id]);if(metaChanged)prev.__meta=SY.__meta;
+    ups.forEach(([e,h])=>SY[e.id]=h);dels.forEach(id=>delete SY[id]);if(metaChanged)SY.__meta=mh;
+    saveLocal();this.set('sync');
+    FB.push(this.user.uid,ups.map(([e])=>JSON.parse(JSON.stringify(e))),dels,metaChanged?JSON.parse(JSON.stringify(m)):null)
+      .then(()=>{if(this.state==='sync')this.set('ok')})
+      .catch(err=>{ // kembalikan penanda supaya dicoba lagi di simpan berikutnya
+        Object.keys(prev).forEach(k=>prev[k]===undefined?delete SY[k]:SY[k]=prev[k]);saveLocal();this.fail(err);
+      });
+  },
+  fail(e){
+    const c=e&&e.code||'';
+    const msg=c==='permission-denied'?'Akses ditolak. Pasang aturan Firestore (firestore.rules) dulu.':c==='unavailable'?'Server belum terjangkau.':(e&&e.message)||'Terjadi kesalahan';
+    this.set('err',msg);toast(msg,true);
+  },
+  async signIn(){
+    if(!window.FB)return toast('Sinkronisasi belum siap',true);
+    try{await FB.signIn()}catch(e){toast(authErr(e),true)}
+  },
+  async emailAuth(f){
+    if(!window.FB)return toast('Sinkronisasi belum siap',true);
+    const email=f.email.value.trim(),pw=f.pw.value,name=f.name?f.name.value.trim():'';
+    if(!email||!pw)return toast('Isi email dan kata sandi',true);
+    if(this.mode==='up'&&pw.length<6)return toast('Kata sandi minimal 6 karakter',true);
+    const btn=$('#authGo');if(btn)btn.disabled=true;
+    try{await FB.emailAuth(this.mode,email,pw,name)}catch(e){toast(authErr(e),true)}
+    const b2=$('#authGo');if(b2)b2.disabled=false;
+  },
+  async reset(){
+    const f=$('#authForm'),email=f&&f.email.value.trim();
+    if(!email)return toast('Isi email dulu, lalu tekan Lupa kata sandi',true);
+    try{await FB.reset(email);toast('Link reset kata sandi dikirim ke '+email)}catch(e){toast(authErr(e),true)}
+  },
+  async signOut(){
+    if((!navigator.onLine||this.state==='sync')&&!await ask({title:'Keluar sekarang?',msg:'Ada perubahan yang belum terkirim ke cloud. Kalau keluar sekarang, perubahan itu bisa hilang dari akun.',ok:'Tetap keluar',cancel:'Batal',danger:true}))return;
+    clearTimeout(this.timer);this.flush();
+    if(window.FB)await Promise.race([FB.settle().catch(()=>{}),sleep(2500)]);
+    try{await FB.signOut()}catch(e){toast('Gagal keluar',true)}
+  },
+  async onAuth(u){
+    if(!u){
+      if(!this.user&&!this.profile&&KEY===GUEST_KEY){renderAcct();return} // memang belum pernah masuk
+      FB.unlisten();clearTimeout(this.timer);
+      this.user=null;this.profile=null;this.serverSeen=false;this.state='off';lsSet(LAST_KEY,null);lsSet(PROFILE_KEY,null);
+      const theme=S.settings.theme;KEY=GUEST_KEY;S=load();if(theme)S.settings.theme=theme;
+      resetView();return;
+    }
+    const prof={uid:u.uid,name:u.name,email:u.email,photo:u.photo},uk=USER_PREFIX+u.uid;
+    if(this.user&&this.user.uid===u.uid){this.profile=this.user=Object.assign(this.user,prof);lsSet(PROFILE_KEY,JSON.stringify(this.user));renderAcct();return}
+    if(this.authing===u.uid){this.late=u;return}
+    this.authing=u.uid;
+    if(KEY!==uk){
+      const theme=S.settings.theme,guest=KEY===GUEST_KEY?readStore(GUEST_KEY):null;
+      KEY=uk;S=load();if(theme)S.settings.theme=theme;
+      if(guest&&guest.entries.length){
+        const ok=await ask({title:'Gabungkan catatan di perangkat ini?',msg:`Ada ${guest.entries.length} catatan yang dibuat sebelum masuk. Tambahkan ke akun ${u.email||''}?`,ok:'Gabungkan',cancel:'Jangan'});
+        if(ok){
+          const have=new Set(S.entries.map(e=>e.id));guest.entries.forEach(e=>{if(!have.has(e.id))S.entries.push(e)});
+          Object.assign(S.custom,guest.custom);Object.assign(S.exerciseMuscles,guest.exerciseMuscles);lsSet(GUEST_KEY,null);
+        }
+      }
+    }
+    this.profile=this.user=prof;this.serverSeen=false;lsSet(LAST_KEY,u.uid);lsSet(PROFILE_KEY,JSON.stringify(prof));
+    saveLocal();this.set('sync');resetView();FB.listen(u.uid);
+    this.authing=null;if(this.late){const l=this.late;this.late=null;this.onAuth(l)}
+  },
+  gotEntries(d){
+    let changed=false;
+    if(!this.serverSeen&&!d.fromCache){
+      // data server pertama: catatan yang dulu sudah tersinkron tapi kini tidak ada = dihapus dari perangkat lain
+      const cloud=new Set(d.allIds),gone=new Set(Object.keys(SY).filter(id=>id!=='__meta'&&!cloud.has(id)));
+      if(gone.size){S.entries=S.entries.filter(e=>!gone.has(e.id));gone.forEach(id=>delete SY[id]);changed=true}
+      this.serverSeen=true;
+    }
+    d.upserts.forEach(r=>{
+      if(!r||!r.id||!r.ex||!Array.isArray(r.sets))return;
+      const i=S.entries.findIndex(e=>e.id===r.id),h=hash(stable(r));
+      if(i<0){S.entries.push(r);changed=true}
+      else{
+        const lh=hash(stable(S.entries[i]));
+        if(lh!==h&&SY[r.id]===lh){S.entries[i]=r;changed=true} // lokal belum diubah: ikuti cloud
+        else if(lh!==h)return;                                 // lokal punya perubahan baru: biarkan, akan dikirim
+      }
+      SY[r.id]=h;
+    });
+    if(d.removed.length){const rm=new Set(d.removed);S.entries=S.entries.filter(e=>!rm.has(e.id));d.removed.forEach(id=>delete SY[id]);changed=true}
+    if(changed){saveLocal();softRefresh()}
+    if(this.serverSeen){this.flush();if(!d.pending&&this.state==='sync')this.set('ok');else if(!d.pending)renderAcct()}
+  },
+  gotMeta(m){
+    if(!m)return;
+    const mine=hash(stable(metaOf())),dirty=SY.__meta!==undefined&&SY.__meta!==mine;
+    const cust=Object.assign({},S.custom,m.custom||{}),exerciseMuscles=Object.assign({},m.exerciseMuscles||{},S.exerciseMuscles||{});
+    if(!dirty)S.settings=Object.assign(defSettings(),m.settings||{},{theme:S.settings.theme});
+    S.custom=cust;S.exerciseMuscles=exerciseMuscles;
+    if(!dirty)SY.__meta=hash(stable({settings:m.settings||{},custom:m.custom||{},exerciseMuscles:m.exerciseMuscles||{}}));
+    saveLocal();softRefresh();if(this.serverSeen)this.flush();
+  }
+};
+window.IL={
+  ready(ok,err){Cloud.available=ok;Cloud.initErr=err||'';renderAcct()},
+  auth(u){Cloud.onAuth(u)},
+  entries(d){Cloud.gotEntries(d)},
+  meta(m){Cloud.gotMeta(m)},
+  error(e){Cloud.fail(e)}
+};
+window.addEventListener('online',renderAcct);window.addEventListener('offline',renderAcct);
+if(lsGet(LAST_KEY)){try{Cloud.profile=JSON.parse(lsGet(PROFILE_KEY))}catch(e){}}
+
+function resetView(){ // setelah ganti akun: mulai tampilan dari bersih
+  editing=null;blocks=[newBlock()];$('#fNote').value='';$('#cancelEdit').hidden=true;
+  applyTheme();fillDatalist();syncSettingsUI();show(current);
+}
+function softRefresh(){ // update dari cloud tanpa menggeser halaman atau menghapus isian
+  fillDatalist();
+  if(current==='log'){$('#welcome').hidden=S.entries.length>0;blocks.forEach((_,i)=>updateBlockHint(i))}
+  else if(current==='history'){renderFilter();renderHistory()}
+  else if(current==='progress')renderProgress();
+  else if(current==='data')renderData();
+  renderAcct();
+}
+const avatarHTML=u=>u.photo?`<img class="avatar" src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">`:`<span class="avatar">${esc(String(u.name||u.email||'?').trim().charAt(0).toUpperCase())}</span>`;
+function renderAcct(){
+  const u=Cloud.user||Cloud.profile,st=!navigator.onLine?'offline':Cloud.state;
+  const dot=st==='ok'?'ok':st==='err'?'err':'sync';
+  const txt={sync:'Menyinkronkan…',ok:'Tersinkron',offline:'Offline. Perubahan dikirim saat tersambung.',err:Cloud.err||'Gagal sinkron',off:'Menyambung…'}[st]||'';
+  const ac=$('#acctBtn');
+  if(u){ac.hidden=false;ac.className='acct in';ac.title=(u.name||u.email||'Akun')+': '+txt;ac.innerHTML=avatarHTML(u)+`<i class="sdot ${dot}"></i>`}
+  else if(Cloud.available){ac.hidden=false;ac.className='acct';ac.title='Masuk dengan Google';ac.innerHTML=`${ic('user')}<span>Masuk</span>`}
+  else ac.hidden=true;
+  const box=$('#acctBody');if(!box)return;
+  if(u){
+    delete box.dataset.form;
+    box.innerHTML=`<div class="who">${avatarHTML(u)}<div><b>${esc(u.name||'Akun Google')}</b><div class="sub">${esc(u.email||'')}</div></div></div>
+      <div class="syncline"><i class="sdot ${dot}"></i><span>${esc(txt)}</span></div>
+      <button class="btn sec sm" id="signOut">${ic('logout')}Keluar</button>`;
+  }else if(Cloud.available){
+    const up=Cloud.mode==='up';
+    if(box.dataset.form!==Cloud.mode){
+      box.dataset.form=Cloud.mode;
+      box.innerHTML=`<p style="margin:0 0 12px">Masuk supaya catatan tersimpan di cloud dan bisa dibuka dari HP atau laptop mana pun. Tanpa masuk, data hanya ada di browser ini.</p>
+      <div class="seg" id="authSeg"><button data-mode="in" class="${up?'':'on'}">Masuk</button><button data-mode="up" class="${up?'on':''}">Daftar</button></div>
+      <form id="authForm" novalidate>
+        ${up?'<label>Nama<input name="name" autocomplete="name" placeholder="Nama panggilan"></label>':''}
+        <label>Email<input type="email" name="email" autocomplete="email" inputmode="email" placeholder="nama@email.com"></label>
+        <label>Kata sandi<input type="password" name="pw" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'Minimal 6 karakter':'Kata sandi'}"></label>
+        <button class="btn" type="submit" id="authGo">${up?'Buat akun':'Masuk'}</button>
+        ${up?'':'<button type="button" class="link" id="forgot" style="justify-self:start">Lupa kata sandi?</button>'}
+      </form>
+      <div class="or"><span>atau</span></div>
+      <button class="btn gbtn" id="signIn" style="width:100%">${G_LOGO}Lanjut dengan Google</button>`;
+    }
+  }else{
+    delete box.dataset.form;
+    box.innerHTML=`<p class="sub" style="margin:0">${location.protocol==='file:'?'Sinkronisasi butuh halaman dibuka lewat http(s) atau localhost, bukan langsung dari file.':Cloud.initErr?'Sinkronisasi tidak tersedia: '+esc(Cloud.initErr):'Menyiapkan sinkronisasi…'} Aplikasi tetap bisa dipakai; data tersimpan di browser ini.</p>`;
+  }
+  const dn=$('#dataNote');if(dn)dn.textContent=Cloud.user?'Catatan tersimpan di akunmu dan di browser ini. Cadangan JSON berguna kalau kamu ingin salinan sendiri.':'Data disimpan di browser ini. Simpan cadangan sesekali supaya aman, atau masuk untuk menyimpannya di cloud.';
+}
+$('#acctBody').addEventListener('click',e=>{
+  if(e.target.closest('#signIn'))Cloud.signIn();
+  if(e.target.closest('#signOut'))Cloud.signOut();
+  if(e.target.closest('#forgot'))Cloud.reset();
+  const m=e.target.closest('#authSeg button');if(m&&m.dataset.mode!==Cloud.mode){Cloud.mode=m.dataset.mode;renderAcct()}
+});
+$('#acctBody').addEventListener('submit',e=>{e.preventDefault();Cloud.emailAuth(e.target)});
+$('#acctBtn').onclick=()=>show('data');
 
 /* ============ Tema & mulai ============ */
 function applyTheme(){document.documentElement.dataset.theme=S.settings.theme||(matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
 $('#themeBtn').onclick=()=>{S.settings.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';save();applyTheme()};
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(current==='progress')renderProgress()},150)});
-$('#bodyMap').innerHTML=bodySVG();applyTheme();$('#setBoxLog').innerHTML=settingsHTML();$('#setBoxProg').innerHTML=settingsHTML();initForm();show('log');
+$('#bodyMap').innerHTML=bodySVG();applyTheme();$('#setBoxLog').innerHTML=settingsHTML();$('#setBoxProg').innerHTML=settingsHTML();initForm();show('log');renderAcct();
+</script>
+
+<script type="module">
+/* Firebase (SDK modular lewat CDN, tanpa bundler). Logika data ada di script di atas; di sini hanya jembatan ke Firebase. */
+const firebaseConfig = {
+  apiKey: "AIzaSyDDt3yjnGVxPxcg81THgKcAb3gPFo3xofg",
+  authDomain: "games-b5046.firebaseapp.com",
+  projectId: "games-b5046",
+  storageBucket: "games-b5046.firebasestorage.app",
+  messagingSenderId: "220217361939",
+  appId: "1:220217361939:web:e32256b5c9ec1dbc1321e6"
+};
+const BASE = "https://www.gstatic.com/firebasejs/10.14.1/";
+
+(async () => {
+  try {
+    const [{ initializeApp }, A, Fs] = await Promise.all([
+      import(BASE + "firebase-app.js"),
+      import(BASE + "firebase-auth.js"),
+      import(BASE + "firebase-firestore.js")
+    ]);
+    const app = initializeApp(firebaseConfig);
+    const auth = A.getAuth(app);
+    auth.languageCode = "id";
+
+    let db;
+    try { // cache offline permanen, aman dipakai di beberapa tab
+      db = Fs.initializeFirestore(app, {
+        ignoreUndefinedProperties: true,
+        localCache: Fs.persistentLocalCache({ tabManager: Fs.persistentMultipleTabManager() })
+      });
+    } catch (e) {
+      db = Fs.initializeFirestore(app, { ignoreUndefinedProperties: true });
+    }
+
+    const provider = new A.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    let unsubs = [];
+
+    window.FB = {
+      async signIn() {
+        try { await A.signInWithPopup(auth, provider); }
+        catch (e) {
+          if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") return;
+          if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")
+            return A.signInWithRedirect(auth, provider);
+          throw e;
+        }
+      },
+      async emailAuth(mode, email, pw, name) {
+        if (mode === "up") {
+          const cred = await A.createUserWithEmailAndPassword(auth, email, pw);
+          if (name) {
+            await A.updateProfile(cred.user, { displayName: name });
+            IL.auth({ uid: cred.user.uid, email: cred.user.email, name, photo: null });
+          }
+        } else await A.signInWithEmailAndPassword(auth, email, pw);
+      },
+      reset: email => A.sendPasswordResetEmail(auth, email),
+      signOut: () => A.signOut(auth),
+      settle: () => Fs.waitForPendingWrites(db),
+      unlisten() { unsubs.forEach(f => f()); unsubs = []; },
+      listen(uid) {
+        FB.unlisten();
+        unsubs.push(Fs.onSnapshot(
+          Fs.collection(db, "users", uid, "entries"),
+          { includeMetadataChanges: true },
+          snap => {
+            const upserts = [], removed = [];
+            snap.docChanges().forEach(c => {
+              if (c.type === "removed") removed.push(c.doc.id);
+              else upserts.push({ ...c.doc.data(), id: c.doc.id });
+            });
+            IL.entries({
+              upserts, removed,
+              allIds: snap.docs.map(d => d.id),
+              fromCache: snap.metadata.fromCache,
+              pending: snap.metadata.hasPendingWrites
+            });
+          },
+          err => IL.error(err)
+        ));
+        unsubs.push(Fs.onSnapshot(
+          Fs.doc(db, "users", uid, "meta", "main"),
+          snap => IL.meta(snap.exists() ? snap.data() : null),
+          err => IL.error(err)
+        ));
+      },
+      push(uid, upserts, deletes, meta) {
+        const ops = [];
+        upserts.forEach(e => ops.push(b => b.set(Fs.doc(db, "users", uid, "entries", e.id), e)));
+        deletes.forEach(id => ops.push(b => b.delete(Fs.doc(db, "users", uid, "entries", id))));
+        if (meta) ops.push(b => b.set(Fs.doc(db, "users", uid, "meta", "main"), meta));
+        const jobs = [];
+        for (let i = 0; i < ops.length; i += 400) { // batas Firestore 500 operasi per batch
+          const b = Fs.writeBatch(db);
+          ops.slice(i, i + 400).forEach(f => f(b));
+          jobs.push(b.commit());
+        }
+        return Promise.all(jobs);
+      }
+    };
+
+    A.onAuthStateChanged(auth,
+      u => IL.auth(u ? { uid: u.uid, email: u.email, name: u.displayName, photo: u.photoURL } : null),
+      e => IL.error(e));
+    IL.ready(true);
+  } catch (e) {
+    console.error("Firebase gagal dimuat:", e);
+    IL.ready(false, e && e.message ? e.message : String(e));
+  }
+})();
 </script>
 </body>
 </html>
