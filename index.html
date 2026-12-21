@@ -48,6 +48,8 @@ nav i{display:block;font-size:17px;margin-bottom:4px}nav .on{color:var(--gold2);
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9;background:var(--text);color:#111;padding:12px 16px;border-radius:10px;font-weight:700;width:max-content;max-width:90%}
 @media(min-width:900px){nav{inset:0 auto 0 0;width:220px;flex-direction:column;gap:4px;padding:24px 12px;border:0;border-right:1px solid var(--line)}nav b{display:block;font:700 26px Oswald;color:var(--gold);padding:0 12px 24px}nav button{flex:none;text-align:left;font-size:14px;padding:12px}nav i{display:inline-block;width:30px;margin:0}main{margin-left:max(220px,calc(50% - 350px));padding:40px 32px}#timerCard{left:auto;bottom:24px;right:24px;width:320px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#mf,#mb{min-height:200px}
+@media(min-width:700px){.grid:has(#mf){grid-template-columns:1fr!important}.grid:has(#mf)>div:first-child{width:100%;max-width:720px;margin:auto}}
 </style>
 </head>
 <body>
@@ -99,7 +101,7 @@ function norm(o){
  if(!GOALS[s.goal])s.goal='Hipertrofi';
  const lib=JSON.parse(JSON.stringify(LIB)),all=new Set(Object.values(lib).flat());
  if(o.lib&&typeof o.lib==='object')for(const g of Object.keys(o.lib)){const t=Object.hasOwn(TAX,g)?g:Object.hasOwn(OLD,g)?OLD[g]:null;if(t&&Array.isArray(o.lib[g]))o.lib[g].forEach(n=>{n=String(n);if(!all.has(n)){all.add(n);lib[t].push(n)}})}
- s.lib=lib;const tg=Object.create(null);if(o.tags&&typeof o.tags==='object')for(const k of Object.keys(o.tags))if(Array.isArray(o.tags[k]))tg[k]=o.tags[k].filter(m=>PAR[m]);s.tags=tg;
+ s.lib=lib;const pc={};if(o.pct&&typeof o.pct==='object')for(const k of Object.keys(o.pct)){const r=Object.entries(o.pct[k]||{}).filter(([m,v])=>PAR[m]&&+v>0).map(([m,v])=>[m,Math.min(100,+v)]);if(r.length)pc[k]=Object.fromEntries(r)}s.pct=pc;const tg=Object.create(null);if(o.tags&&typeof o.tags==='object')for(const k of Object.keys(o.tags))if(Array.isArray(o.tags[k]))tg[k]=o.tags[k].filter(m=>PAR[m]);s.tags=tg;
  if(s.week!==monday()){s.week=monday();s.done=Array(7).fill(false)}
  return s}
 
@@ -116,7 +118,7 @@ function render(){
  $('app').innerHTML=[dash,logger,program,progress,history_][tab]();
  $('timerCard').hidden=tab!==1;
  $('app').style.paddingBottom=tab===1?'180px':'';
- if(tab===0){draw();mount()}
+ if(tab===0){draw();mount()}if($('fl'))mountFilter();
  if(tab===3&&sub===3)drawMuscleProgress();
 }
 
@@ -132,22 +134,35 @@ function dash(){
  <div class="card"><div class="row"><button class="btn ${mode==='body'?'gold':''}" onclick="mode='body';render()">Berat badan</button><button class="btn ${mode==='vol'?'gold':''}" onclick="mode='vol';render()">Volume latihan</button></div><div style="height:240px"><canvas id="cv"></canvas></div></div>${muscle()}`}
 /* Peta otot: library body-highlighter (GitHub: lahaxearnaud/body-highlighter, MIT) */
 let mr=7;
-function tagsOf(n){const t=S.tags[n];if(Array.isArray(t)&&t.length)return t;if(Object.hasOwn(EX,n))return EX[n];const g=Object.keys(S.lib).find(k=>S.lib[k].includes(n));return g?[g]:[]}
+const pctOf=n=>S.pct&&Object.hasOwn(S.pct,n)?S.pct[n]:null;
+// Bobot tiap otot (0-1). Tanpa persentase sendiri: otot utama 100%, pendukung 50%.
+function weights(n){const p=pctOf(n);if(p)return Object.entries(p).map(([m,v])=>[m,v/100]);const t=tagsOf(n);return t.map(m=>[m,PAR[m]===PAR[t[0]]?1:.5])}
+function groupW(n){const o={},c=!!pctOf(n);weights(n).forEach(([m,w])=>{const g=PAR[m];o[g]=c?(o[g]||0)+w:Math.max(o[g]||0,w)});return o}
+const pfmt=v=>(+v||0).toLocaleString('id-ID',{maximumFractionDigits:1});
+const label=n=>weights(n).map(([m,w])=>esc(m)+' '+Math.round(w*100)+'%').join(', ');
+function tagsOf(n){const p=pctOf(n);if(p)return Object.keys(p).sort((a,b)=>p[b]-p[a]);const t=S.tags[n];if(Array.isArray(t)&&t.length)return t;if(Object.hasOwn(EX,n))return EX[n];const g=Object.keys(S.lib).find(k=>S.lib[k].includes(n));return g?[g]:[]}
 const inRange=()=>{const f=ago(mr-1);return S.sessions.filter(x=>x.d>=f&&x.d<=iso()).flatMap(x=>x.ex).filter(e=>e.sets.length)};
 const libMuscle=m=>Object.hasOwn(MAP,m)?MAP[m]:MAP[PAR[m]];
-function mdata(){return inRange().map(e=>({name:e.n,muscles:[...new Set(tagsOf(e.n).map(libMuscle).filter(Boolean))],frequency:e.sets.length}))}
+function mdata(){const tot={};inRange().forEach(e=>{const one={},c=!!pctOf(e.n);weights(e.n).forEach(([m,w])=>{const k=libMuscle(m);if(k)one[k]=c?(one[k]||0)+w:Math.max(one[k]||0,w)});for(const k in one)tot[k]=(tot[k]||0)+one[k]*e.sets.length});
+ const max=Math.max(...Object.values(tot)),lv=Math.max(2,Math.round(12*mr/7));return Object.entries(tot).map(([k,v])=>({name:k,muscles:[k],frequency:Math.max(1,Math.ceil(v/max*lv-1e-9))}))}
 function muscle(){const cnt={},gt={};Object.keys(TAX).forEach(g=>gt[g]=0);
- inRange().forEach(e=>{const n=e.sets.length,t=tagsOf(e.n);t.forEach(m=>cnt[m]=(cnt[m]||0)+n);new Set(t.map(m=>PAR[m])).forEach(g=>gt[g]+=n)});
- const low=['Chest','Lats','Quads','Hamstrings','Shoulders','Biceps','Triceps','Abdominals'].filter(g=>!gt[g]),any=Object.values(gt).some(Boolean),sm=(n,t)=>`<div class="item" style="padding:6px 0"><small>${esc(t)}</small><small>${n||0} set</small></div>`;
+ inRange().forEach(e=>{const n=e.sets.length;weights(e.n).forEach(([m,w])=>cnt[m]=(cnt[m]||0)+n*w);for(const[g,w]of Object.entries(groupW(e.n)))gt[g]+=n*w});
+ const low=['Chest','Lats','Quads','Hamstrings','Shoulders','Biceps','Triceps','Abdominals'].filter(g=>!gt[g]),any=Object.values(gt).some(Boolean),sm=(n,t)=>`<div class="item" style="padding:6px 0"><small>${esc(t)}</small><small>${pfmt(n)} set</small></div>`;
  return `<div class="card"><div class="row" style="margin:0 0 12px;justify-content:space-between"><h2 style="margin:0">Peta otot</h2><div class="chips">${[7,30].map(n=>`<button class="btn ${mr===n?'gold':''}" onclick="mr=${n};render()">${n} hari</button>`).join('')}</div></div>
  <div class="grid" style="align-items:start"><div style="display:flex;gap:8px"><div style="flex:1;text-align:center"><div id="mf"></div><small>Depan</small></div><div style="flex:1;text-align:center"><div id="mb"></div><small>Belakang</small></div></div>
- <div>${Object.entries(TAX).map(([g,a])=>{const head=`<span>${esc(g)}</span><b class="num" style="font-size:20px">${gt[g]} set</b>`,st=gt[g]?'':'opacity:.5';
+ <div>${Object.entries(TAX).map(([g,a])=>{const head=`<span>${esc(g)}</span><b class="num" style="font-size:20px">${pfmt(gt[g])} set</b>`,st=gt[g]?'':'opacity:.5';
   return a.length?`<details class="item" style="${st}"><summary style="display:flex;justify-content:space-between;gap:12px">${head}</summary>${a.map(m=>sm(cnt[m],ALI[m]||m)).join('')}${cnt[g]?sm(cnt[g],'Umum'):''}</details>`:`<div class="item" style="${st}">${head}</div>`}).join('')}
  <p class="sub" style="margin:12px 0 0">${any&&low.length?'Belum tersentuh: '+low.map(esc).join(', ')+'.':any?'':'Belum ada latihan pada rentang ini.'}</p>
  <small>Hands dan Feet belum tergambar di peta, tetapi tetap dihitung di daftar.</small></div></div></div>`}
+let flt='';
+function mountFilter(){
+ const score=n=>Math.max(0,...weights(n).filter(([m])=>libMuscle(m)===flt).map(x=>x[1]));
+ $('pick').innerHTML=Object.entries(S.lib).map(([g,a])=>{const l=flt?a.filter(score).sort((x,y)=>score(y)-score(x)):a;return l.length?`<optgroup label="${g}">${l.map(n=>`<option value="${esc(n)}">${esc(n)}${flt?' ('+Math.round(score(n)*100)+'%)':''}</option>`).join('')}</optgroup>`:''}).join('')||'<option value="">Belum ada gerakan untuk otot ini</option>';
+ const names=Object.keys(MAP).filter(m=>MAP[m]===flt);$('fi').textContent=flt?'Menampilkan gerakan untuk: '+names[0]:'Tekan otot pada gambar untuk menyaring gerakan.';
+ ['ff','fb'].forEach((id,i)=>{$(id).innerHTML='';BH.createBodyHighlighter({container:$(id),data:flt?[{name:'filter',muscles:[flt]}]:[],bodyColor:'#2b3038',highlightedColors:['#fbbf24'],type:i?'posterior':'anterior',style:{width:'100%'},svgStyle:{height:'auto',cursor:'pointer'},onClick:e=>{flt=flt===e.muscle?'':e.muscle;mountFilter()}})})}
 function mount(){const d=mdata(),n=Math.max(2,Math.round(12*mr/7)),a=[92,77,28],b=[251,191,36],
  pal=Array.from({length:n},(_,i)=>'rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*i/(n-1))).join()+')');
- ['mf','mb'].forEach((id,i)=>{const h=BH.createBodyHighlighter({container:$(id),data:d,bodyColor:'#2b3038',highlightedColors:pal,type:i?'posterior':'anterior',style:{width:'100%'},svgStyle:{height:'300px'}});
+ ['mf','mb'].forEach((id,i)=>{const h=BH.createBodyHighlighter({container:$(id),data:d,bodyColor:'#2b3038',highlightedColors:pal,type:i?'posterior':'anterior',style:{width:'100%'},svgStyle:{height:'auto'}});
   h.element.setAttribute('role','img');h.element.setAttribute('aria-label','Peta otot tampak '+(i?'belakang':'depan')+', makin terang makin banyak dilatih')})}
 function draw(){
  if(!window.Chart){$('cv').parentNode.textContent='Grafik memerlukan koneksi internet.';return}
@@ -166,12 +181,14 @@ function logger(){const d=S.draft,sets=d.ex.flatMap(e=>e.sets),ok=sets.filter(x=
  <div class="step">1. Pilih sesi</div><div class="chips">${Object.keys(SPLIT).map(n=>`<button type="button" class="btn ${d.name===n||(n==='Custom'&&!SPLIT[d.name])?'gold':''}" onclick="pickSession('${n}')">${n}</button>`).join('')}</div>${customSessionOpen?`<div class="row"><input id="customSessionName" maxlength="40" placeholder="Nama sesi latihan" onkeydown="if(event.key==='Enter')createCustomSession()"><button type="button" class="btn gold" onclick="createCustomSession()">Buat sesi</button><button type="button" class="btn" onclick="customSessionOpen=false;update()">Batal</button></div>`:''}
  <div class="row"><small>Tujuan latihan</small><select onchange="S.goal=this.value;setT(GOALS[S.goal].rest);update()">${opts(Object.keys(GOALS),S.goal)}</select></div>
  <div class="step">2. Isi beban dan reps, lalu centang tiap set</div>
- <div class="grid">${d.ex.map((e,i)=>`<div class="card"><div class="row"><h2 style="flex:1">${esc(e.n)}</h2><button class="btn icon" aria-label="Hapus gerakan" onclick="S.draft.ex.splice(${i},1);update()"><i class="fa-solid fa-trash"></i></button></div><small>${esc(tip(e.n))}</small><br><small>Otot: ${tagsOf(e.n).map(m=>esc(m)).join(' · ')}</small>
+ <div class="grid">${d.ex.map((e,i)=>`<div class="card"><div class="row"><h2 style="flex:1">${esc(e.n)}</h2><button class="btn icon" aria-label="Hapus gerakan" onclick="S.draft.ex.splice(${i},1);update()"><i class="fa-solid fa-trash"></i></button></div><small>${esc(tip(e.n))}</small><br><small>Otot: ${label(e.n)}</small><br><button type="button" class="btn" onclick="pctOpen(S.draft.ex[${i}].n)">Atur % otot</button>
  <div class="set"><small>Set</small><small>Beban (kg)</small><small>Reps</small><small>Beres</small></div>
  ${e.sets.map((x,j)=>`<div class="set ${x.done?'ok':''}"><b>${j+1}</b><input type="number" inputmode="decimal" min="0" step="0.5" value="${x.w}" oninput="val(${i},${j},'w',this.value)"><input type="number" inputmode="numeric" min="0" value="${x.r}" oninput="val(${i},${j},'r',this.value)"><input type="checkbox" aria-label="Set selesai" ${x.done?'checked':''} onchange="check(${i},${j},this.checked)"><button class="btn icon" aria-label="Hapus set" onclick="S.draft.ex[${i}].sets.splice(${j},1);update()">×</button></div>`).join('')}
  <button class="btn" style="width:100%;margin-top:12px" onclick="addSet(${i})">+ Tambah set</button></div>`).join('')||'<div class="card">Belum ada gerakan. Pilih sesi di langkah 1, atau tambah sendiri di bawah.</div>'}</div>
  <details class="card" ${addOpen||!d.ex.length?'open':''} ontoggle="addOpen=this.open"><summary><b>+ Tambah atau ubah gerakan</b></summary>
- <div class="row" style="margin-top:10px"><select id="pick">${Object.entries(S.lib).map(([g,a])=>`<optgroup label="${g}">${opts(a)}</optgroup>`).join('')}</select><button class="btn gold" onclick="addEx($('pick').value)">Tambah</button><button class="btn" onclick="renameEx()">Ganti nama</button></div>
+ <p id="fi" aria-live="polite" style="margin:10px 0"></p><div id="fl" style="display:flex;gap:8px;max-width:560px;margin:auto"><div style="flex:1;text-align:center"><div id="ff"></div><small>Depan</small></div><div style="flex:1;text-align:center"><div id="fb"></div><small>Belakang</small></div></div>
+ <button type="button" class="btn" onclick="flt='';mountFilter()">Semua otot</button>
+ <div class="row" style="margin-top:10px"><select id="pick">${Object.entries(S.lib).map(([g,a])=>`<optgroup label="${g}">${opts(a)}</optgroup>`).join('')}</select><button class="btn gold" onclick="addEx($('pick').value)">Tambah</button><button class="btn" onclick="renameEx()">Ganti nama</button><button class="btn" onclick="pctOpen($('pick').value)">Atur % otot</button></div>
  <small>Gerakan belum ada di daftar? Buat baru:</small><div class="row"><input id="cn" placeholder="Nama gerakan baru" maxlength="40" value="${esc(cnv)}" oninput="cnv=this.value" onkeydown="if(event.key==='Enter')custom()"><select id="cg" aria-label="Otot yang dilatih" onchange="cgv=this.value">${Object.entries(TAX).map(([g,a])=>`<optgroup label="${g}"><option ${g===cgv?'selected':''}>${g}</option>${opts(a,cgv)}</optgroup>`).join('')}</select><button class="btn gold" onclick="custom()">Buat & tambahkan</button></div></details>
  <div class="step">3. Simpan (${ok} dari ${sets.length} set selesai)</div>
  <button class="btn gold big" onclick="finish()">Selesaikan & Simpan Latihan</button>`}
@@ -191,14 +208,24 @@ function toast(m){$('toast')?.remove();document.body.insertAdjacentHTML('beforee
 function val(i,j,k,v){S.draft.ex[i].sets[j][k]=Math.max(0,+v||0);save()}
 function check(i,j,v){S.draft.ex[i].sets[j].done=v;update();if(v){setT(dur);startT()}}
 function addSet(i){const a=S.draft.ex[i].sets;a.push({...(a[a.length-1]||{w:0,r:GOALS[S.goal].min}),done:false});update()}
-function addEx(n){if(n&&!S.draft.ex.some(e=>e.n===n)){S.draft.ex.push(newEx(n));update()}}
+function addEx(n){if(!n)return;if(n&&!S.draft.ex.some(e=>e.n===n)){S.draft.ex.push(newEx(n));update()}}
 const taken=n=>Object.values(S.lib).flat().some(x=>x.toLowerCase()===n.toLowerCase());
 function custom(){const n=$('cn').value.trim().slice(0,40),m=$('cg').value;
  if(!n)return toast('Tulis nama gerakan dulu.');
  const ex=Object.values(S.lib).flat().find(x=>x.toLowerCase()===n.toLowerCase());
  if(ex){cnv='';addEx(ex);return toast('"'+ex+'" sudah ada di daftar, langsung ditambahkan.')}
- S.lib[PAR[m]].push(n);S.tags[n]=[m];cnv='';addEx(n);toast('"'+n+'" dibuat di kategori '+PAR[m]+'.')}
-function renameEx(){const old=$('pick').value,n=(prompt('Nama baru untuk '+old,old)||'').trim();if(!n||n===old)return;if(taken(n))return alert('Nama sudah dipakai.');S.tags[n]=tagsOf(old);
+ S.lib[PAR[m]].push(n);S.tags[n]=[m];cnv='';addEx(n);pctOpen(n)}
+let pctName='';
+function pctRow(m,v){const d=document.createElement('div');d.className='row pr';d.innerHTML=`<select aria-label="Otot" style="flex:1;min-width:0">${Object.entries(TAX).map(([g,a])=>`<optgroup label="${g}">${[g,...a].map(x=>`<option ${x===m?'selected':''}>${x}</option>`).join('')}</optgroup>`).join('')}</select><input type="number" inputmode="numeric" min="0" max="100" value="${v}" aria-label="Persen" style="width:80px" oninput="pctSum()"><span>%</span><button type="button" class="btn icon" aria-label="Hapus otot" onclick="this.parentNode.remove();pctSum()">×</button>`;$('prs').appendChild(d);pctSum()}
+function pctRead(){return[...document.querySelectorAll('#prs .pr')].map(r=>[r.querySelector('select').value,+r.querySelector('input').value||0])}
+function pctSum(){const t=pctRead().reduce((a,x)=>a+x[1],0);$('pt').textContent='Total '+pfmt(t)+'%'+(Math.abs(t-100)<.01?', pas.':t<100?', kurang '+pfmt(100-t)+'%.':', lebih '+pfmt(t-100)+'%.');$('ps').disabled=Math.abs(t-100)>=.01}
+function pctOpen(n){if(!n)return;pctName=n;let d=$('pd');if(!d){d=document.createElement('dialog');d.id='pd';d.className='card';d.style.cssText='width:min(440px,92vw);color:inherit;background:#171a20';document.body.appendChild(d)}
+ d.innerHTML=`<h2>${esc(n)}</h2><small>Bagi 100% ke otot yang dilatih.</small><div id="prs"></div><button type="button" class="btn" onclick="pctRow('Chest',0)">+ Tambah otot</button><p id="pt" aria-live="polite"></p><div class="row"><button type="button" class="btn gold" id="ps" onclick="pctSave()">Simpan</button><button type="button" class="btn" onclick="pctReset()">Pakai bawaan</button><button type="button" class="btn" onclick="$('pd').close()">Batal</button></div>`;
+ const p=pctOf(n);let r;if(p)r=Object.entries(p);else{const w=weights(n),t=w.reduce((a,x)=>a+x[1],0);r=w.map(([m,x])=>[m,Math.round(x/t*100)]);if(r.length)r[0][1]+=100-r.reduce((a,x)=>a+x[1],0)}
+ d.showModal();(r.length?r:[['Chest',100]]).forEach(x=>pctRow(x[0],x[1]))}
+function pctSave(){const o={};pctRead().forEach(([m,v])=>{if(v>0)o[m]=(o[m]||0)+v});(S.pct||={})[pctName]=o;$('pd').close();update();toast('Persentase otot disimpan.')}
+function pctReset(){if(S.pct)delete S.pct[pctName];$('pd').close();update()}
+function renameEx(){if(!$('pick').value)return;const old=$('pick').value,n=(prompt('Nama baru untuk '+old,old)||'').trim();if(!n||n===old)return;if(taken(n))return alert('Nama sudah dipakai.');S.tags[n]=tagsOf(old);if(pctOf(old)){S.pct[n]=S.pct[old];delete S.pct[old]}
  for(const g in S.lib)S.lib[g]=S.lib[g].map(x=>x===old?n:x);
  [...S.sessions,S.draft].forEach(s=>s.ex.forEach(e=>{if(e.n===old)e.n=n}));update()}
 function finish(){const ex=S.draft.ex.map(e=>({n:e.n,sets:e.sets.filter(x=>x.done&&x.r>0)})).filter(e=>e.sets.length);
@@ -242,12 +269,12 @@ function dailyMuscleBreakdown(){
  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px">${Object.keys(TAX).map(g=>{
   const entries=sessions.flatMap(ss=>ss.ex.filter(e=>muscleVolume({ex:[e]},g)>0).map(e=>({name:e.n,sets:e.sets.length,vol:muscleVolume({ex:[e]},g)})));
   const total=entries.reduce((a,e)=>a+e.vol,0);
-  return `<details class="item" style="padding:10px"><summary style="display:flex;justify-content:space-between;gap:8px"><span>${esc(g)}</span><b class="num">${total.toLocaleString('id-ID',{maximumFractionDigits:1})}</b></summary><small>${entries.length?entries.map(e=>`${esc(e.name)} — ${e.sets} set × ${effectiveMuscleSets({n:e.name},g)} = ${e.vol} set efektif`).join('<br>'):'Belum dilatih hari ini'}</small></details>`;
- }).join('')}</div><small class="sub" style="display:block;margin-top:10px">Angka adalah set efektif berbobot, bukan kg. Otot utama = 3 poin per set; otot sekunder = 1,5 poin per set.</small>`;
+  return `<details class="item" style="padding:10px"><summary style="display:flex;justify-content:space-between;gap:8px"><span>${esc(g)}</span><b class="num">${total.toLocaleString('id-ID',{maximumFractionDigits:1})}</b></summary><small>${entries.length?entries.map(e=>`${esc(e.name)} — ${e.sets} set × ${Math.round(effectiveMuscleSets({n:e.name},g)*100)}% = ${pfmt(e.vol)} set efektif`).join('<br>'):'Belum dilatih hari ini'}</small></details>`;
+ }).join('')}</div><small class="sub" style="display:block;margin-top:10px">Angka adalah set efektif berbobot, bukan kg. 1 set dikali persentase otot. Tanpa pengaturan: otot utama 100%, pendukung 50%.</small>`;
 }
 // Volume otot dihitung sebagai set efektif berbobot, terpisah untuk tiap kelompok otot.
 function muscleGroupsForExercise(name){return [...new Set(tagsOf(name).map(t=>PAR[t]||t).filter(g=>Object.hasOwn(TAX,g)))];}
-function effectiveMuscleSets(exercise, group){const groups=muscleGroupsForExercise(exercise.n),idx=groups.indexOf(group);return idx<0?0:idx===0?3:1.5;}
+function effectiveMuscleSets(exercise, group){return groupW(exercise.n)[group]||0;}
 function muscleVolume(session, group){return session.ex.reduce((sum,e)=>sum+e.sets.length*effectiveMuscleSets(e,group),0);}
 function drawMuscleProgress(){
  const since=ago(mperiod-1),sessions=S.sessions.filter(s=>s.d>=since&&s.d<=iso());
