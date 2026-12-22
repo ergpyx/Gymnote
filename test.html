@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Interactive Muscle Map</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 24px 32px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    h2 {
+      margin: 0 0 8px 0;
+      color: #1e293b;
+    }
+
+    .info-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 16px;
+      min-height: 24px;
+    }
+
+    #svg-container svg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Class universal yang dipasang otomatis oleh JS ke setiap otot */
+    #svg-container svg .muscle-item {
+      cursor: pointer;
+      transition: fill 0.2s ease;
+    }
+
+    /* Warna saat di-hover */
+    #svg-container svg .muscle-item:hover,
+    #svg-container svg .muscle-item:hover path,
+    #svg-container svg .muscle-item:hover polygon,
+    #svg-container svg .muscle-item:hover rect {
+      fill: #ff8da1 !important;
+    }
+
+    /* Warna saat diklik / aktif */
+    #svg-container svg .muscle-item.active,
+    #svg-container svg .muscle-item.active path,
+    #svg-container svg .muscle-item.active polygon,
+    #svg-container svg .muscle-item.active rect {
+      fill: #e11d48 !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Interactive Muscle Map</h2>
+    <div class="info-box" id="muscle-label">Arahkan kursor ke bagian otot</div>
+    <div id="svg-container">Memuat SVG...</div>
+  </div>
+
+  <script>
+    const svgFileName = 'Front Body Muscles.svg'; 
+    const labelDisplay = document.getElementById('muscle-label');
+    const container = document.getElementById('svg-container');
+
+    function formatMuscleName(rawId) {
+      return rawId
+        .replace(/[_-]/g, ' ')   // Ganti _ atau - jadi spasi
+        .replace(/\s*\d+$/, '')  // Hapus angka di akhir teks
+        .trim();
+    }
+
+    fetch(svgFileName)
+      .then(response => {
+        if (!response.ok) throw new Error('File SVG tidak ditemukan!');
+        return response.text();
+      })
+      .then(svgData => {
+        container.innerHTML = svgData;
+        const svgElement = container.querySelector('svg');
+
+        // Cari grup yang mengandung kata "Full_body" (antisipasi ID seperti Full_body_1_)
+        let mainGroup = svgElement.querySelector('[id^="Full_body"], [id^="full_body"]');
+        
+        // Ambil elemen anak langsung dari Full_body, atau jika tidak ada ambil semua g/path ber-ID
+        let rawParts = mainGroup 
+          ? Array.from(mainGroup.children).filter(el => el.hasAttribute('id'))
+          : Array.from(svgElement.querySelectorAll('g[id], path[id]'));
+
+        const muscleParts = [];
+
+        rawParts.forEach(part => {
+          const rawId = part.getAttribute('id');
+          const lowerId = rawId.toLowerCase();
+
+          // Abaikan layer pembungkus luar atau layer garis outline/border
+          if (
+            lowerId.startsWith('layer') || 
+            lowerId.startsWith('full_body') ||
+            lowerId.includes('outline') ||
+            lowerId.includes('border') ||
+            lowerId.includes('garis')
+          ) {
+            return;
+          }
+
+          // Tandai elemen ini sebagai otot valid agar CSS hover & active pasti bekerja
+          part.classList.add('muscle-item');
+          muscleParts.push(part);
+
+          const cleanName = formatMuscleName(rawId);
+
+          // Event saat kursor diarahkan (Hover)
+          part.addEventListener('mouseenter', (e) => {
+            e.stopPropagation();
+            labelDisplay.textContent = `Hover: ${cleanName}`;
+          });
+
+          // Event saat kursor keluar
+          part.addEventListener('mouseleave', () => {
+            const activePart = svgElement.querySelector('.muscle-item.active');
+            if (activePart) {
+              const activeName = formatMuscleName(activePart.getAttribute('id'));
+              labelDisplay.textContent = `Dipilih: ${activeName}`;
+            } else {
+              labelDisplay.textContent = 'Arahkan kursor ke bagian otot';
+            }
+          });
+
+          // Event saat bagian otot diklik
+          part.addEventListener('click', (e) => {
+            e.stopPropagation();
+            muscleParts.forEach(p => p.classList.remove('active'));
+            part.classList.add('active');
+            labelDisplay.textContent = `Dipilih: ${cleanName}`;
+          });
+        });
+      })
+      .catch(err => {
+        container.innerHTML = `<p style="color:red;">Gagal memuat SVG. Pastikan dibuka lewat Live Server / localhost.<br><small>${err.message}</small></p>`;
+      });
+  </script>
+
+</body>
+</html>
